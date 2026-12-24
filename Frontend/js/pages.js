@@ -84,26 +84,16 @@
       if (statsWrap) statsWrap.setAttribute("aria-busy", "true");
       if (statusEl) statusEl.textContent = "Memuat laporan terbaru dan statistik...";
 
-      const countUp = (el, target, duration = 650) => {
-        if (!el) return;
-        if (prefersReduced()) { el.textContent = target; return; }
-        const startTime = performance.now();
-        const step = (now) => {
-          const progress = Math.min((now - startTime) / duration, 1);
-          const ease = 1 - Math.pow(1 - progress, 3);
-          el.textContent = Math.round(target * ease);
-          if (progress < 1) requestAnimationFrame(step);
-          else el.textContent = target;
-        };
-        requestAnimationFrame(step);
+      const setStat = (el, target) => {
+        if (el) el.textContent = String(target);
       };
 
       try {
         const [st, list, meta] = await Promise.all([API.stats(), API.publicReports({ type: "temu" }), API.meta()]);
         if (statsWrap) statsWrap.setAttribute("aria-busy", "false");
-        countUp($("#s-hilang"), st.hilang);
-        countUp($("#s-temu"), st.temu);
-        countUp($("#s-selesai"), st.selesai);
+        setStat($("#s-hilang"), st.hilang);
+        setStat($("#s-temu"), st.temu);
+        setStat($("#s-selesai"), st.selesai);
 
         $("#chips").innerHTML = meta.categories.slice(0, 6).map((c) => `<a class="chip" href="/cari?kategori=${encodeURIComponent(c)}">${esc(c)}</a>`).join("");
 
@@ -383,8 +373,8 @@
           checkForm(f);
           return toast("Centang kotak persetujuan terlebih dahulu.", "bad");
         }
-        const sp = guard(); if (sp) return toast(sp, "bad");
         if (!checkForm(f, { value: (v) => validContact(f.method.value, v), student_number: (v) => (v && !/^\d{6,10}$/.test(v) ? "NPM berisi 6–10 angka." : "") })) return;
+        const sp = guard(); if (sp) return toast(sp, "bad");
         const btn = $("button.p", f); busy(btn, true, "Mengirim");
         try {
           const res = await API.createClaim(r.id, { claimant_name: f.claimant_name.value.trim(), student_number: f.student_number.value.trim(), contact_private: f.method.value + ": " + f.value.value.trim(), claim_details: f.claim_details.value.trim(), proof_photo: proof.data });
@@ -517,7 +507,6 @@
           checkForm(f);
           return toast("Centang kotak persetujuan terlebih dahulu.", "bad");
         }
-        const sp = guard(); if (sp) return toast(sp, "bad");
         const ok = checkForm(f, {
           value: (v) => validContact(f.method.value, v),
           item_name: (v) => {
@@ -529,6 +518,7 @@
           description_public: (v) => (sensitive(v).length ? "Hapus nomor telepon, email, atau NPM dari deskripsi publik." : ""),
         });
         if (!ok) return;
+        const sp = guard(); if (sp) return toast(sp, "bad");
         const btn = $("button.p", f); busy(btn, true, "Mengirim");
         try {
           const res = await API.createReport({
