@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { ReportsService } from './reports.service.js';
 import {
+  ArchiveExpiredDto,
   DeleteReportDto,
   DtoLaporan,
   ListReportsDto,
@@ -39,6 +40,11 @@ export class ReportsController {
     return this.laporanService.create(laporandto, photo);
   }
 
+  @Get('/stats')
+  async stats() {
+    return this.laporanService.getPublicStats();
+  }
+
   @Get('/findAll')
   async findAll(@Query() query: ListReportsDto) {
     return this.laporanService.findAll(query, false);
@@ -54,6 +60,13 @@ export class ReportsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async manageLookup(@Param('id') id: string, @Body() body: DeleteReportDto) {
     return this.laporanService.verifyManageLookup(id, body.manage_code);
+  }
+
+  @Post('/withdraw/:id')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async withdraw(@Param('id') id: string, @Body() body: DeleteReportDto) {
+    return this.laporanService.withdraw(id, body.manage_code);
   }
 
   @Put('/update/:id')
@@ -83,6 +96,17 @@ export class AdminReportsController {
   @Get('/findAll')
   async findAllAdmin(@Query() query: ListReportsDto) {
     return this.serviceReports.findAll(query, true);
+  }
+
+  @Get('/archive-candidates')
+  async archiveCandidates() {
+    return this.serviceReports.getArchiveCandidates();
+  }
+
+  @Post('/archive-expired')
+  @HttpCode(200)
+  async archiveExpired(@Body() body?: ArchiveExpiredDto) {
+    return this.serviceReports.archiveExpired(body?.ids);
   }
 
   @Get('/findOne/:id')

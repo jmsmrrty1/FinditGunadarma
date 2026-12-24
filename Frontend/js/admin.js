@@ -19,7 +19,8 @@
     pengaturan: "Pengaturan",
   };
   const PER = 10;
-  const ORDER = [S.MOD, S.ACTIVE];
+  const ORDER = [S.MOD, S.ACTIVE, S.DONE, S.ARCH];
+  let _proofBlobUrl = null;
   const place = (r) => `${r.campus || "-"} · ${r.building || "-"}${r.area_name ? ", " + r.area_name : ""}`;
   const HIGH = ["Kartu identitas", "Dompet", "Handphone", "Elektronik"];
 
@@ -123,6 +124,7 @@
     const sl = $("#slide");
     if (!sl.classList.contains("open")) return;
     sl.classList.remove("open"); $("#scrim").classList.remove("open"); sl.setAttribute("aria-hidden", "true");
+    if (_proofBlobUrl) { URL.revokeObjectURL(_proofBlobUrl); _proofBlobUrl = null; }
     if (_trapCleanup) { _trapCleanup(); _trapCleanup = null; }
     lastFocus?.focus?.();
   }
@@ -136,13 +138,14 @@
     const r = d.report;
     const flags = sensitive(r.description_public);
     const photoUrl = safePhoto(r.photo);
-    const foot = (r.status === S.MOD ? `<button class="btn p" data-to="${esc(S.ACTIVE)}">Setujui dan tampilkan</button>` : "")
+    const foot = ([S.MOD, S.ARCH].includes(r.status) ? `<button class="btn p" data-to="${esc(S.ACTIVE)}">${r.status === S.ARCH ? "Aktifkan kembali" : "Setujui dan tampilkan"}</button>` : "")
+      + (r.status === S.ACTIVE ? `<button class="btn" data-to="${esc(S.DONE)}">Tandai selesai</button><button class="btn" data-to="${esc(S.ARCH)}">Arsipkan</button>` : "")
       + `<button class="btn danger" data-to="${esc(S.HIDDEN)}">${r.status === S.MOD ? "Tolak & hapus" : "Hapus laporan"}</button>`;
     openSlide(`${sHead(r, badge(r.status))}<div class="slide-b">
       ${flags.length ? `<div class="notice bad"><i class="fa-solid fa-triangle-exclamation"></i><span>Deskripsi publik terdeteksi memuat ${flags.join(", ")}. Sebaiknya tolak/hapus laporan ini.</span></div>` : ""}
       ${photoUrl ? `<img class="photo-l" src="${photoUrl}" alt="Foto laporan">` : ""}
       <div><h3>Informasi publik</h3><dl class="kv"><dt>Kategori</dt><dd>${esc(r.category)}</dd><dt>Lokasi</dt><dd>${esc(place(r))}</dd><dt>Tanggal</dt><dd>${fmtDate(r.event_date)}${r.event_time ? ", " + esc(r.event_time) : ""}</dd>
-        <dt>Dikirim</dt><dd>${fmtDateTime(r.created_at)}</dd><dt>Deskripsi</dt><dd>${esc(r.description_public) || "-"}</dd></dl></div>
+        <dt>Dikirim</dt><dd>${fmtDateTime(r.created_at)}</dd>${r.handed_over_at ? `<dt>Diserahkan</dt><dd>${fmtDateTime(r.handed_over_at)}</dd>` : ""}${r.archived_at ? `<dt>Diarsipkan</dt><dd>${fmtDateTime(r.archived_at)}</dd>` : ""}<dt>Deskripsi</dt><dd>${esc(r.description_public) || "-"}</dd></dl></div>
       <div><h3>Kontak privat</h3><div class="maskrow"><span>${esc(d.contactMethod)}: <b id="cv">${esc(d.contactMasked)}</b></span>${d.hasContact ? '<button class="btn sm" id="rev" type="button">Tampilkan</button>' : ""}</div></div>
       ${d.claims.length ? `<div><h3>Klaim terkait</h3>${d.claims.map((c) => `<div class="maskrow" style="margin-bottom:6px"><span><b>#${esc(c.id)}</b> · ${esc(c.claimant_name)}</span><span>${badge(c.status)} <a class="link" href="/admin/klaim?open=${esc(c.id)}">Buka</a></span></div>`).join("")}</div>` : ""}
     </div>`, foot);
@@ -161,13 +164,19 @@
     $$("[data-to]", sl).forEach((b) => (b.onclick = async () => {
       const t = b.dataset.to;
       const isDel = t === S.HIDDEN;
+      const msgMap = {
+        [S.HIDDEN]: "Laporan dihapus",
+        [S.ACTIVE]: "Laporan disetujui dan tampil di publik",
+        [S.DONE]: "Laporan ditandai sudah diserahkan",
+        [S.ARCH]: "Laporan dipindahkan ke arsip",
+      };
       const v = await ask({
         title: b.textContent,
-        text: isDel ? "Laporan dan foto terkait akan dihapus permanen dari database." : "Laporan akan langsung tampil di halaman publik.",
+        text: isDel ? "Laporan dan foto terkait akan dihapus permanen dari database." : "Status laporan akan diperbarui di database.",
         ok: b.textContent,
         danger: isDel,
         run: () => A.changeStatus(id, t),
-        msg: isDel ? "Laporan dihapus" : "Laporan disetujui dan tampil di publik",
+        msg: msgMap[t] || "Status laporan diperbarui",
       });
       if (v) { closeSlide(); await (after || route)(); }
     }));
@@ -178,26 +187,72 @@
     const c = (rowsCache || await A.claims()).find((x) => String(x.id) === String(id));
     if (!c) return toast("Klaim tidak ditemukan.", "bad");
     const r = c.report || { id: c.report_id, item_name: "Laporan " + c.report_id, category: "Lainnya", campus: "-", building: "-" };
-    const foot = c.status === CS.WAIT ? '<button class="btn p" data-d="setuju">Setujui klaim</button><button class="btn danger" data-d="tolak">Tolak klaim</button>' : "";
+    let foot = "";
+    if (c.status === CS.WAIT) {
+      foot = '<button class="btn p" data-d="setuju">Setujui klaim</button><button class="btn danger" data-d="tolak">Tolak klaim</button>';
+    } else if (c.status === CS.OK) {
+      foot = '<button class="btn p" data-d="handover">Konfirmasi serah terima</button>';
+    }
     openSlide(`<div class="slide-h"><div><span class="tag-id">#${esc(c.id)}</span> ${badge(c.status)}<h2>Klaim untuk ${esc(r.item_name)}</h2></div><button class="x" aria-label="Tutup" type="button"><i class="fa-solid fa-xmark"></i></button></div><div class="slide-b">
       ${HIGH.includes(r.category) ? '<div class="notice warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Barang bernilai tinggi atau dokumen penting. Pastikan kecocokan bukti sebelum menyetujui.</span></div>' : ""}
       <div><h3>Barang yang diklaim</h3><dl class="kv"><dt>Laporan</dt><dd><a class="link" href="/admin/laporan?open=${esc(r.id)}">${esc(r.id)}</a></dd><dt>Kategori</dt><dd>${esc(r.category)}</dd><dt>Lokasi</dt><dd>${esc(place(r))}</dd></dl></div>
       <div><h3>Pengklaim</h3><dl class="kv"><dt>Nama</dt><dd>${esc(c.claimant_name)}</dd><dt>NPM</dt><dd>${esc(c.student_number) || "Tidak diisi"}</dd><dt>Kontak</dt><dd>${esc(c.contact_private) || "-"}</dd><dt>Dikirim</dt><dd>${fmtDateTime(c.created_at)}</dd></dl></div>
       <div><h3>Bukti dari pengklaim</h3><div class="quote">${esc(c.claim_details) || "-"}</div></div>
-      ${c.reviewed_at ? `<div><h3>Hasil pemeriksaan</h3><dl class="kv"><dt>Diputuskan</dt><dd>${fmtDateTime(c.reviewed_at)}</dd></dl></div>` : ""}
+      ${c.has_proof && c.proof_url ? `<div><h3>Foto bukti privat</h3><div id="claimProofBox"><small class="muted">Memuat foto bukti privat...</small></div></div>` : ""}
+      ${c.reviewed_at || c.handed_over_at ? `<div><h3>Hasil pemeriksaan</h3><dl class="kv">${c.reviewed_at ? `<dt>Diputuskan</dt><dd>${fmtDateTime(c.reviewed_at)}</dd>` : ""}${c.rejection_reason ? `<dt>Catatan</dt><dd>${esc(c.rejection_reason)}</dd>` : ""}${c.handed_over_at ? `<dt>Serah terima</dt><dd>${fmtDateTime(c.handed_over_at)}</dd>` : ""}</dl></div>` : ""}
     </div>`, foot);
     const sl = $("#slide");
+    if (c.has_proof && c.proof_url && $("#claimProofBox", sl)) {
+      A.fetchProtectedPhoto(c.proof_url)
+        .then((blobUrl) => {
+          _proofBlobUrl = blobUrl;
+          const box = $("#claimProofBox", sl);
+          if (box) box.innerHTML = `<img class="photo-l" src="${blobUrl}" alt="Foto bukti kepemilikan pengklaim">`;
+        })
+        .catch(() => {
+          const box = $("#claimProofBox", sl);
+          if (box) box.innerHTML = '<small class="muted">Foto bukti gagal dimuat.</small>';
+        });
+    }
     $$("[data-d]", sl).forEach((b) => (b.onclick = async () => {
-      const ok = b.dataset.d === "setuju";
+      const actType = b.dataset.d;
+      if (actType === "handover") {
+        const v = await ask({
+          title: "Konfirmasi serah terima barang?",
+          text: "Status klaim dan laporan akan diubah menjadi Selesai (Sudah diserahkan ke pemilik).",
+          fields: '<label class="field">Kode serah terima (opsional bagi admin)<input name="code" placeholder="HO-XXXXXX" autocomplete="off" maxlength="32"></label>',
+          ok: "Konfirmasi serah terima",
+          run: (vals) => A.confirmHandover(id, vals.code || ""),
+          msg: "Serah terima dikonfirmasi",
+        });
+        if (v) { closeSlide(); await (after || route)(); }
+        return;
+      }
+      const ok = actType === "setuju";
+      let handoverCode = "";
       const v = await ask({
         title: ok ? "Setujui klaim?" : "Tolak klaim?",
-        text: ok ? "Setelah disetujui, hubungi pengklaim lewat kontak di atas untuk mengatur penyerahan barang." : "Status klaim akan diubah menjadi Ditolak.",
+        text: ok ? "Setelah disetujui, kode serah terima sekali tampil akan dibuat untuk memverifikasi penyerahan barang." : "Status klaim akan diubah menjadi Ditolak.",
+        fields: ok ? "" : reasonField("Alasan penolakan (opsional)", false, "Mis. ciri belum cukup spesifik"),
         ok: ok ? "Ya, setujui" : "Tolak klaim",
         danger: !ok,
-        run: () => A.decideClaim(id, b.dataset.d),
+        run: async (vals) => {
+          handoverCode = await A.decideClaim(id, actType, vals.note || "");
+        },
         msg: ok ? "Klaim disetujui" : "Klaim ditolak",
       });
-      if (v) { closeSlide(); await (after || route)(); }
+      if (v) {
+        closeSlide();
+        if (ok && handoverCode) {
+          await ask({
+            title: "Kode Serah Terima Dibuat",
+            text: "Simpan dan sampaikan kode ini hanya kepada pemilik & penemu saat serah terima berlangsung.",
+            fields: `<div class="maskrow" style="margin:6px 0"><code style="font-size:1.15rem;font-weight:700">${esc(handoverCode)}</code></div>`,
+            ok: "Selesai",
+          });
+        }
+        await (after || route)();
+      }
     }));
   }
 
@@ -274,6 +329,7 @@
           <label>Dari<input id="fd" type="date" value="${f.from || ""}"></label>
           <label>Sampai<input id="fe" type="date" value="${f.to || ""}"></label>
           <button class="btn sm" id="rs" type="button">Reset</button>
+          <button class="btn sm" id="arch" type="button"><i class="fa-solid fa-box-archive"></i> Arsipkan &gt; 30 hari</button>
           <button class="btn sm" id="csv" type="button"><i class="fa-solid fa-file-csv"></i> Ekspor CSV</button>
         </div><div id="tb"></div></section>`;
       fillSelect($("#fk"), meta.categories, "Semua");
@@ -292,6 +348,18 @@
       $("#fq").oninput = debounce(set, 250);
       ["#ft", "#fs", "#fk", "#fd", "#fe"].forEach((i) => ($(i).onchange = set));
       $("#rs").onclick = () => { s.f = {}; V.laporan(new URLSearchParams()); };
+      $("#arch").onclick = async () => {
+        const cands = await A.archiveCandidates().catch(() => []);
+        if (!cands.length) return toast("Tidak ada laporan aktif yang melewati 30 hari.");
+        const v = await ask({
+          title: `Arsipkan ${cands.length} laporan?`,
+          text: `Laporan aktif yang sudah berumur lebih dari 30 hari akan dipindahkan ke arsip.`,
+          ok: "Arsipkan sekarang",
+          run: () => A.bulkArchive(cands.map((c) => c.id)),
+          msg: `${cands.length} laporan diarsipkan`,
+        });
+        if (v) { await load(); refreshCounts(); }
+      };
       $("#csv").onclick = () => {
         const head = ["ID", "Jenis", "Barang", "Kategori", "Kampus", "Gedung", "Tanggal", "Status"];
         const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
@@ -373,7 +441,7 @@
     /* ---------- klaim ---------- */
     async klaim(p) {
       const s = state.klaim;
-      const TABS = ["", CS.WAIT, CS.OK, CS.NO];
+      const TABS = ["", CS.WAIT, CS.OK, CS.DONE, CS.NO];
       let rows = [];
       view().innerHTML = `<section class="panel"><div class="seg-tabs" id="tabs">${TABS.map((t) => `<button type="button" data-t="${esc(t)}" aria-pressed="${s.status === t}">${t || "Semua"}</button>`).join("")}</div>
         <div class="toolbar"><label class="grow">Cari<input id="kq" type="search" placeholder="ID klaim, ID laporan, nama pengklaim" value="${esc(s.q)}"></label></div><div id="tb"></div></section>`;

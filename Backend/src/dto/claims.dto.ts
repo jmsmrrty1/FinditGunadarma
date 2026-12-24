@@ -17,6 +17,7 @@ export enum ClaimStatusFilter {
   PENDING = 'pending',
   APPROVED = 'approved',
   REJECTED = 'rejected',
+  HANDED_OVER = 'handed_over',
 }
 
 export const CLAIM_SORT_FIELDS = [
@@ -63,7 +64,19 @@ export class DtoClaims {
 
 export class UpdateClaimStatusDto {
   @IsIn([ClaimStatus.APPROVED, ClaimStatus.REJECTED])
-  status: ClaimStatus
+  status: ClaimStatus;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  rejection_reason?: string;
+}
+
+export class ConfirmHandoverDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  handover_code?: string;
 }
 
 export class ListClaimsDto extends PaginationDto {

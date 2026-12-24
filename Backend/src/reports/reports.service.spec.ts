@@ -38,6 +38,9 @@ describe('ReportsService', () => {
     })),
     findOne: vi.fn(),
     findAndCount: vi.fn(),
+    count: vi.fn(),
+    find: vi.fn(),
+    update: vi.fn(),
     delete: vi.fn(),
   };
 
@@ -146,5 +149,26 @@ describe('ReportsService', () => {
 
     expect(res.status).toBe(200);
     expect(mockLaporanRepo.delete).toHaveBeenCalledWith({ id: 'FIND-26001' });
+  });
+
+  it('getPublicStats, withdraw, dan archiveExpired (30 hari) bekerja sesuai lifecycle', async () => {
+    mockLaporanRepo.count
+      .mockResolvedValueOnce(2)
+      .mockResolvedValueOnce(3)
+      .mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(4);
+    const stats = await service.getPublicStats();
+    expect(stats.data).toEqual({ hilang: 2, temu: 3, selesai: 1, diarsipkan: 4, archiveDays: 30 });
+
+    const validHash = await hashPassword('kode-benar-123');
+    mockLaporanRepo.findOne
+      .mockResolvedValueOnce({ id: 'FIND-26001', manage_code_hash: validHash })
+      .mockResolvedValueOnce({ id: 'FIND-26001', status: LostAndFoundStatus.FOUND });
+    const wd = await service.withdraw('FIND-26001', 'kode-benar-123');
+    expect(wd.data.status).toBe(LostAndFoundStatus.ARCHIVED);
+
+    mockLaporanRepo.update.mockResolvedValueOnce({ affected: 2 });
+    const arch = await service.archiveExpired();
+    expect(arch.data).toEqual({ archivedCount: 2, archiveDays: 30 });
   });
 });

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { Admins } from '../entities/admin.entity.js';
 import { Categories } from '../entities/categories.entity.js';
+import { ClaimProof } from '../entities/claim-proof.entity.js';
 import { Claims } from '../entities/claims.entity.js';
 import { Locations } from '../entities/locations.entity.js';
 import { PrivateContact } from '../entities/privateContact.entity.js';
@@ -41,6 +42,7 @@ export const AppDataSource = new DataSource({
     Locations,
     Reports,
     ReportPhoto,
+    ClaimProof,
     PrivateContact,
     Claims,
   ],

@@ -4,32 +4,37 @@ import { vi } from 'vitest';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { DtoClaims } from '../dto/claims.dto.js';
-import { Claims } from '../entities/claims.entity.js';
-import { Reports } from '../entities/reports.entity.js';
+import { ClaimStatus, Claims } from '../entities/claims.entity.js';
+import { LostAndFoundStatus, Reports } from '../entities/reports.entity.js';
+import { UploadsService } from '../uploads/uploads.service.js';
 import { ClaimsService } from './claims.service.js';
 
 describe('ClaimsService', () => {
   let service: ClaimsService;
+  const mockClaimsRepo = {
+    create: vi.fn((x) => x),
+    save: vi.fn(async (x) => ({ id: 1, createdAt: new Date(), ...x })),
+    findAndCount: vi.fn(),
+    findOne: vi.fn(),
+    createQueryBuilder: vi.fn(),
+  };
+  const mockReportsRepo = {
+    findOne: vi.fn(),
+    save: vi.fn(async (x) => x),
+  };
+  const mockUploadsService = {
+    saveClaimProof: vi.fn(),
+    removeClaimProof: vi.fn(),
+  };
 
   beforeEach(async () => {
+    vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ClaimsService,
-        {
-          provide: getRepositoryToken(Claims),
-          useValue: {
-            create: vi.fn(),
-            save: vi.fn(),
-            findAndCount: vi.fn(),
-            findOne: vi.fn(),
-          },
-        },
-        {
-          provide: getRepositoryToken(Reports),
-          useValue: {
-            findOne: vi.fn(),
-          },
-        },
+        { provide: getRepositoryToken(Claims), useValue: mockClaimsRepo },
+        { provide: getRepositoryToken(Reports), useValue: mockReportsRepo },
+        { provide: UploadsService, useValue: mockUploadsService },
       ],
     }).compile();
 
@@ -68,5 +73,70 @@ describe('ClaimsService', () => {
       const errs = await validate(makeDto('a'.repeat(1001)));
       expect(errs.some((e) => e.property === 'claim_details_private')).toBe(true);
     });
+  });
+
+  it('create() menyimpan foto bukti privat dan menolak laporan handed_over/archived', async () => {
+    mockReportsRepo.findOne.mockResolvedValueOnce({
+      id: 'FIND-26002',
+      report_type: 'found',
+      status: LostAndFoundStatus.FOUND,
+    });
+    mockUploadsService.saveClaimProof.mockResolvedValueOnce({
+      filename: 'proof-1.png',
+      mime: 'image/png',
+      size: 120,
+    });
+
+    const res = await service.create(
+      {
+        reportId: 'FIND-26002',
+        claimant_name: 'Mahasiswa Uji',
+        contact_private: 'WhatsApp: 081234567890',
+        claim_details_private: 'Ada stiker di dalam dompet biru milik saya.',
+      },
+      { buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]), size: 4 },
+    );
+
+    expect(res.status).toBe(201);
+    expect(res.data.has_proof).toBe(true);
+    expect(mockUploadsService.saveClaimProof).toHaveBeenCalledTimes(1);
+
+    mockReportsRepo.findOne.mockResolvedValueOnce({
+      id: 'FIND-26003',
+      report_type: 'found',
+      status: LostAndFoundStatus.HANDED_OVER,
+    });
+    await expect(
+      service.create({
+        reportId: 'FIND-26003',
+        claimant_name: 'Mahasiswa Uji',
+        contact_private: 'WhatsApp: 081234567890',
+        claim_details_private: 'Ciri khusus lengkap lebih dari dua puluh huruf.',
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('updateStatus(approved) membuat handover_code & confirmHandover menandai claim & report handed_over', async () => {
+    const claimEntity: any = {
+      id: 7,
+      status: ClaimStatus.PENDING,
+      handover_code_hash: null,
+      report: { id: 'FIND-26002', status: LostAndFoundStatus.FOUND },
+    };
+    mockClaimsRepo.findOne.mockResolvedValueOnce(claimEntity);
+    const approved = await service.updateStatus(7, { status: ClaimStatus.APPROVED });
+    expect(approved.data.handover_code).toMatch(/^HO-[0-9A-F]{6}$/);
+    expect(claimEntity.handover_code_hash?.startsWith('scrypt$')).toBe(true);
+
+    mockClaimsRepo.createQueryBuilder.mockReturnValueOnce({
+      leftJoinAndSelect: vi.fn().mockReturnThis(),
+      addSelect: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      getOne: vi.fn().mockResolvedValue(claimEntity),
+    });
+
+    const hand = await service.confirmHandover(7, approved.data.handover_code);
+    expect(hand.data.claim_status).toBe(ClaimStatus.HANDED_OVER);
+    expect(hand.data.report_status).toBe(LostAndFoundStatus.HANDED_OVER);
   });
 });

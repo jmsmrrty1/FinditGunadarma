@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsBoolean,
   IsDateString,
   IsEnum,
@@ -91,8 +92,20 @@ export class DeleteReportDto {
 }
 
 export class UpdateStatusReportsDto {
-  @IsIn([LostAndFoundStatus.LOST, LostAndFoundStatus.FOUND])
-  status: LostAndFoundStatus
+  @IsIn([
+    LostAndFoundStatus.LOST,
+    LostAndFoundStatus.FOUND,
+    LostAndFoundStatus.HANDED_OVER,
+    LostAndFoundStatus.ARCHIVED,
+  ])
+  status: LostAndFoundStatus;
+}
+
+export class ArchiveExpiredDto {
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  ids?: string[];
 }
 
 export class ListReportsDto extends PaginationDto {

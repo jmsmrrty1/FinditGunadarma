@@ -231,7 +231,8 @@
   function bindPhoto(input) {
     const state = { data: "" };
     const field = input.closest(".field");
-    input.classList.add("sr");
+    input.hidden = true;
+    input.classList.add("hide");
     input.setAttribute("aria-hidden", "true");
     input.tabIndex = -1;
 
@@ -300,7 +301,7 @@
     const born = Date.now();
     const hp = document.createElement("div");
     hp.className = "hp"; hp.setAttribute("aria-hidden", "true");
-    hp.innerHTML = '<label>Jangan diisi<input name="_gotcha_hp" tabindex="-1" autocomplete="new-password"></label>';
+    hp.innerHTML = '<input name="_gotcha_hp" aria-hidden="true" aria-label="Kosongkan" tabindex="-1" autocomplete="new-password">';
     form.append(hp);
     return () => {
       if ($("input", hp).value) return "Terdeteksi sebagai spam.";

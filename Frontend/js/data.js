@@ -110,11 +110,14 @@
   }
 
   function mapStatus(backendStatus) {
+    if (backendStatus === "handed_over") return S.DONE;
+    if (backendStatus === "archived") return S.ARCH;
     if (backendStatus === "lost" || backendStatus === "found") return S.ACTIVE;
     return S.MOD;
   }
 
   function mapClaimStatus(backendStatus) {
+    if (backendStatus === "handed_over") return CS.DONE;
     if (backendStatus === "approved") return CS.OK;
     if (backendStatus === "rejected") return CS.NO;
     return CS.WAIT;
@@ -139,6 +142,9 @@
       status,
       handling: "simpan",
       custody_place: "",
+      handed_over_at: r.handedOverAt || r.handed_over_at || null,
+      archived_at: r.archivedAt || r.archived_at || null,
+      archive_reason: r.archiveReason || r.archive_reason || null,
       created_at: r.createdAt || r.created_at || new Date().toISOString(),
       updated_at: r.updatedAt || r.updated_at || new Date().toISOString(),
     };
@@ -247,21 +253,19 @@
         categoryRows,
         locations: locationRows,
         custody: [...CUSTODY],
-        settings: { moderation: true, archiveDays: 15, archiveBasis: "created" },
+        settings: { moderation: true, archiveDays: 30, archiveBasis: "created" },
       };
       return clone(cachedMeta);
     },
 
     async stats() {
-      const list = await fetchAllReports();
+      const res = await apiFetch("/reports/stats");
+      const d = res?.data;
       return {
-        hilang: list.filter(
-          (r) => r.type === "hilang" && VIEWABLE.includes(r.status)
-        ).length,
-        temu: list.filter(
-          (r) => r.type === "temu" && VIEWABLE.includes(r.status)
-        ).length,
-        selesai: list.filter((r) => r.status === S.DONE).length,
+        hilang: Number(d?.hilang || 0),
+        temu: Number(d?.temu || 0),
+        selesai: Number(d?.selesai || 0),
+        diarsipkan: Number(d?.diarsipkan || 0),
       };
     },
 
@@ -272,6 +276,9 @@
       };
       if (q.type === "hilang") params.report_type = "lost";
       if (q.type === "temu") params.report_type = "found";
+      if (Array.isArray(q.statuses) && q.statuses.includes(S.ARCH) && q.statuses.length === 1) {
+        params.status = "archived";
+      }
       if (q.q) params.search = q.q;
       if (q.from) params.date_from = q.from;
       if (q.to) params.date_to = q.to;
@@ -413,28 +420,34 @@
     },
 
     async withdrawReport(id, code) {
-      await apiFetch(`/reports/delete/${encodeURIComponent(id)}`, {
-        method: "DELETE",
+      await apiFetch(`/reports/withdraw/${encodeURIComponent(id)}`, {
+        method: "POST",
         body: JSON.stringify({ manage_code: normCode(code) }),
       });
     },
 
     async createClaim(reportId, p) {
+      const form = new FormData();
+      form.append("reportId", reportId);
+      form.append("claimant_name", p.claimant_name);
+      if (p.student_number) {
+        form.append("student_number_optional", p.student_number);
+      }
+      form.append("contact_private", p.contact_private);
+      form.append("claim_details_private", p.claim_details);
+      if (p.proof_photo && String(p.proof_photo).startsWith("data:image/")) {
+        const { blob, filename } = dataUrlToBlob(p.proof_photo);
+        form.append("proof", blob, filename);
+      }
+
       const res = await apiFetch("/claims/create", {
         method: "POST",
-        body: JSON.stringify({
-          reportId,
-          claimant_name: p.claimant_name,
-          ...(p.student_number
-            ? { student_number_optional: p.student_number }
-            : {}),
-          contact_private: p.contact_private,
-          claim_details_private: p.claim_details,
-        }),
+        body: form,
       });
       const created = res?.data;
       return {
         id: String(created?.id || "-"),
+        has_proof: Boolean(created?.has_proof),
         check_code: "Tersimpan (diproses admin)",
       };
     },
@@ -570,17 +583,19 @@
           });
           return;
         }
-        const detail = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
-          token: s.token,
-        });
-        const raw = detail?.data;
-        if (!raw) throw new Error("Laporan tidak ditemukan.");
-        if (to !== S.ACTIVE) {
-          throw new Error(
-            "Backend saat ini hanya mendukung persetujuan ke status Aktif atau Tolak & Hapus."
-          );
+        let targetStatus;
+        if (to === S.DONE) targetStatus = "handed_over";
+        else if (to === S.ARCH) targetStatus = "archived";
+        else if (to === S.ACTIVE) {
+          const detail = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
+            token: s.token,
+          });
+          const raw = detail?.data;
+          if (!raw) throw new Error("Laporan tidak ditemukan.");
+          targetStatus = raw.report_type === "lost" ? "lost" : "found";
+        } else {
+          throw new Error("Status tujuan tidak valid.");
         }
-        const targetStatus = raw.report_type === "lost" ? "lost" : "found";
         await apiFetch(`/admin/reports/updateStatus/${encodeURIComponent(id)}`, {
           method: "PUT",
           token: s.token,
@@ -608,9 +623,13 @@
             student_number: c.student_number_optional || "",
             contact_private: c.contact_private || "",
             claim_details: c.claim_details_private || "",
+            has_proof: Boolean(c.has_proof),
+            proof_url: c.proof_url || null,
+            rejection_reason: c.rejection_reason || "",
             status: mapClaimStatus(c.status),
             created_at: c.createdAt || c.created_at,
             reviewed_at: c.reviewedAt || c.reviewed_at || "",
+            handed_over_at: c.handedOverAt || c.handed_over_at || "",
             report: mapReport(c.report),
           }))
           .filter(
@@ -623,26 +642,50 @@
           );
       },
 
-      async decideClaim(claimId, decision) {
+      async fetchProtectedPhoto(path) {
+        const s = needAdmin();
+        const res = await fetch(`${API_BASE}${path}`, {
+          headers: { Authorization: "Bearer " + s.token },
+        });
+        if (!res.ok) throw new Error("Gagal memuat foto bukti.");
+        const blob = await res.blob();
+        return URL.createObjectURL(blob);
+      },
+
+      async decideClaim(claimId, decision, reason = "") {
         const s = needAdmin();
         const status = decision === "setuju" ? "approved" : "rejected";
-        await apiFetch(
+        const res = await apiFetch(
           `/admin/claims/perbaruiStatus/${encodeURIComponent(claimId)}`,
           {
             method: "PUT",
             token: s.token,
-            body: JSON.stringify({ status }),
+            body: JSON.stringify({
+              status,
+              ...(reason ? { rejection_reason: reason.trim() } : {}),
+            }),
           }
         );
+        return res?.data?.handover_code || "";
       },
 
       async handovers() {
-        needAdmin();
-        return [];
+        const claims = await this.claims({ status: CS.OK });
+        return claims;
       },
 
-      async confirmHandover() {
-        throw new Error("Fitur konfirmasi serah terima belum tersedia di Backend.");
+      async confirmHandover(claimId, handoverCode = "") {
+        const s = needAdmin();
+        await apiFetch(
+          `/admin/claims/${encodeURIComponent(claimId)}/handover`,
+          {
+            method: "POST",
+            token: s.token,
+            body: JSON.stringify(
+              handoverCode ? { handover_code: handoverCode.trim() } : {}
+            ),
+          }
+        );
       },
 
       async handoverCode() {
@@ -660,11 +703,23 @@
       },
 
       async archiveCandidates() {
-        needAdmin();
-        return [];
+        const s = needAdmin();
+        const res = await apiFetch("/admin/reports/archive-candidates", {
+          token: s.token,
+        });
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        return rows.map(mapReport).filter(Boolean);
       },
 
-      async bulkArchive() {},
+      async bulkArchive(ids = []) {
+        const s = needAdmin();
+        const res = await apiFetch("/admin/reports/archive-expired", {
+          method: "POST",
+          token: s.token,
+          body: JSON.stringify(ids?.length ? { ids } : {}),
+        });
+        return res?.data || { archivedCount: 0, archiveDays: 30 };
+      },
 
       async stats() {
         const s = needAdmin();
@@ -690,7 +745,7 @@
           ),
           claimWaiting: claims.filter((c) => c.status === CS.WAIT).length,
           claims: claims.length,
-          doneMonth: 0,
+          doneMonth: reports.filter((r) => r.status === S.DONE).length,
           categories: by("category").slice(0, 5),
           places: by((r) => r.campus + " · " + r.building).slice(0, 5),
           trend: [],

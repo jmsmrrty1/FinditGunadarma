@@ -8,6 +8,8 @@ export enum LostAndFoundStatus {
   PENDING = 'pending',
   LOST = 'lost',
   FOUND = 'found',
+  HANDED_OVER = 'handed_over',
+  ARCHIVED = 'archived',
 }
 @Entity()
 export class Reports {
@@ -49,10 +51,21 @@ export class Reports {
     @UpdateDateColumn({name: "updated_at"})
     updatedAt: Date;
 
+    @Column({ name: 'handed_over_at', type: 'timestamptz', nullable: true, default: null })
+    handedOverAt: Date | null;
+
+    @Column({ name: 'archived_at', type: 'timestamptz', nullable: true, default: null })
+    archivedAt: Date | null;
+
+    @Column({ name: 'archive_reason', type: 'varchar', length: 100, nullable: true, default: null })
+    archiveReason: string | null;
+
+    @Index()
     @ManyToOne(() => Categories, (categories) => categories.reports, {onDelete: "RESTRICT"})
     @JoinColumn({name: 'category_id'})
     categories: Relation<Categories>;
 
+    @Index()
     @ManyToOne(() => Locations, (locations) => locations.reports, {onDelete: "RESTRICT"})
     @JoinColumn({name: 'location_id'})
     locations: Relation<Locations>;

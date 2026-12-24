@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
+import { ClaimProof } from '../entities/claim-proof.entity.js';
 import { ReportPhoto } from '../entities/report-photo.entity.js';
 import { MAX_IMAGE_BYTES } from '../utills/image.utills.js';
 import { UploadsService } from './uploads.service.js';
@@ -16,6 +17,16 @@ describe('UploadsService', () => {
         UploadsService,
         {
           provide: getRepositoryToken(ReportPhoto),
+          useValue: {
+            query: vi.fn().mockResolvedValue(undefined),
+            create: vi.fn((x) => x),
+            save: vi.fn(async (x) => x),
+            findOne: vi.fn(),
+            delete: vi.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(ClaimProof),
           useValue: {
             query: vi.fn().mockResolvedValue(undefined),
             create: vi.fn((x) => x),
@@ -55,5 +66,12 @@ describe('UploadsService', () => {
     await expect(
       service.saveImage({ buffer: Buffer.from('not-an-image'), size: 12 }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('menyimpan foto bukti klaim ke tabel privat claim_proofs (<= 3 MB)', async () => {
+    const buf = Buffer.concat([validPngHeader, Buffer.alloc(100)]);
+    const res = await service.saveClaimProof({ buffer: buf, size: buf.length });
+    expect(res.mime).toBe('image/png');
+    expect(res.filename).toMatch(/\.png$/);
   });
 });

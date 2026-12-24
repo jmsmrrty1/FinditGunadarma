@@ -32,7 +32,7 @@ Mode demo admin: email valid + kata sandi minimal 8 karakter. Tidak ada kredensi
 | 6.5 Klaim | tombol "Saya Merasa Ini Barang Saya", formulir privat, status klaim, alasan tolak yang aman |
 | 6.6 Tambahan | pencocokan sederhana (prioritas tinggi), status klaim, arsip, statistik admin |
 | 8 Verifikasi | ID laporan publik, kode pengelolaan privat, kode serah terima privat (dibuat setelah klaim disetujui) |
-| 9 Status dan 15 hari | 7 status sesuai dokumen, aturan perpindahan, arsip Barang Belum Diklaim, aturan 15 hari dapat diatur |
+| 9 Status dan 30 hari | 7 status sesuai dokumen, aturan perpindahan, arsip Barang Belum Diklaim, aturan 30 hari |
 | 10 Keamanan | data publik dipisah dari privat, kontak admin dicatat di log audit, validasi file, honeypot + jeda |
 | 16 Kriteria selesai | seluruh 12 poin dapat didemokan dari sisi tampilan |
 
@@ -87,7 +87,7 @@ claims (`claim_details` = claim_details_private), status_history (`history`), ha
 
 ## Keputusan tim yang masih terbuka (sesuai dokumen)
 1. Daftar kampus, gedung, dan lokasi di `data.js` hanyalah contoh. Ubah lewat Admin > Pengaturan atau seed database.
-2. Masa 15 hari dihitung dari laporan dibuat (bawaan) atau tanggal ditemukan. Bisa dipilih di Pengaturan, pilih satu dan konsisten.
+2. Masa aktif standar laporan ditetapkan **30 hari** sejak laporan dibuat sebelum masuk daftar arsip.
 3. Daftar tempat penitipan (`custody`) hanya boleh berisi pihak kampus yang benar-benar menerima titipan.
 4. Moderasi bisa dimatikan di Pengaturan, bawaannya aktif.
 5. Notifikasi otomatis dan peta interaktif sengaja belum dibuat (tahap berikutnya di dokumen).

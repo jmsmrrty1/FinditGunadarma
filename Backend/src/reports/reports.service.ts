@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { verifyPassword, hashPassword } from '../utills/password.utills.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsOrder, FindOptionsWhere, In, Like, Repository } from 'typeorm';
+import { FindOptionsOrder, FindOptionsWhere, In, LessThanOrEqual, Like, Repository } from 'typeorm';
 import {
   DtoLaporan,
   ListReportsDto,
@@ -10,7 +10,7 @@ import {
 } from '../dto/reports.dto.js';
 import { Categories } from '../entities/categories.entity.js';
 import { Locations } from '../entities/locations.entity.js';
-import { Reports } from '../entities/reports.entity.js';
+import { LostAndFoundStatus, Reports } from '../entities/reports.entity.js';
 import {
   dateRange,
   escapeLike,
@@ -19,6 +19,8 @@ import {
 } from '../utills/pagination.utills.js';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { UploadsService } from '../uploads/uploads.service.js';
+
+export const ARCHIVE_DAYS = 30;
 
 @Injectable()
 export class ReportsService {
@@ -189,7 +191,15 @@ export class ReportsService {
     const cariID = await this.repoLaporan.findOne({
       where: includePending
         ? { id }
-        : { id, status: In(['lost', 'found']) as any },
+        : {
+            id,
+            status: In([
+              LostAndFoundStatus.LOST,
+              LostAndFoundStatus.FOUND,
+              LostAndFoundStatus.HANDED_OVER,
+              LostAndFoundStatus.ARCHIVED,
+            ]),
+          },
       relations: {
         categories: true,
         locations: true,
@@ -329,6 +339,123 @@ export class ReportsService {
     };
   }
 
+  async getPublicStats() {
+    const [hilang, temu, selesai, diarsipkan] = await Promise.all([
+      this.repoLaporan.count({
+        where: { report_type: 'lost', status: LostAndFoundStatus.LOST },
+      }),
+      this.repoLaporan.count({
+        where: { report_type: 'found', status: LostAndFoundStatus.FOUND },
+      }),
+      this.repoLaporan.count({
+        where: { status: LostAndFoundStatus.HANDED_OVER },
+      }),
+      this.repoLaporan.count({
+        where: { status: LostAndFoundStatus.ARCHIVED },
+      }),
+    ]);
+
+    return {
+      status: 200,
+      message: 'Sukses',
+      data: {
+        hilang,
+        temu,
+        selesai,
+        diarsipkan,
+        archiveDays: ARCHIVE_DAYS,
+      },
+    };
+  }
+
+  async withdraw(id: string, manage_code: string) {
+    const reportDenganHash = await this.repoLaporan.findOne({
+      where: { id },
+      select: { id: true, manage_code_hash: true },
+    });
+
+    if (!reportDenganHash) {
+      throw new NotFoundException('Sepertinya Laporan Tidak Ditemukan');
+    }
+    if (!manage_code) {
+      throw new UnauthorizedException('Kode manajemen wajib diisi');
+    }
+    const isValid = await verifyPassword(
+      manage_code,
+      reportDenganHash.manage_code_hash,
+    );
+    if (!isValid) {
+      throw new UnauthorizedException('Kode manajemen tidak cocok');
+    }
+
+    const laporan = await this.repoLaporan.findOne({
+      where: { id },
+      relations: { categories: true, locations: true },
+    });
+    if (!laporan) {
+      throw new NotFoundException('Sepertinya Laporan Tidak Ditemukan');
+    }
+
+    laporan.status = LostAndFoundStatus.ARCHIVED;
+    laporan.archivedAt = new Date();
+    laporan.archiveReason = 'withdrawn';
+    await this.repoLaporan.save(laporan);
+
+    return {
+      status: 200,
+      message: 'Laporan dipindahkan ke arsip',
+      data: laporan,
+    };
+  }
+
+  async getArchiveCandidates(days = ARCHIVE_DAYS) {
+    const cutoff = new Date(Date.now() - days * 86_400_000);
+    const rows = await this.repoLaporan.find({
+      where: {
+        status: In([LostAndFoundStatus.LOST, LostAndFoundStatus.FOUND]),
+        createdAt: LessThanOrEqual(cutoff),
+      },
+      relations: { categories: true, locations: true },
+      order: { createdAt: 'ASC' },
+      take: 50,
+    });
+    return {
+      status: 200,
+      message: 'Sukses',
+      data: rows,
+      archiveDays: days,
+    };
+  }
+
+  async archiveExpired(ids?: string[], days = ARCHIVE_DAYS) {
+    const now = new Date();
+    const cutoff = new Date(now.getTime() - days * 86_400_000);
+    const where: FindOptionsWhere<Reports> = ids?.length
+      ? {
+          id: In(ids),
+          status: In([LostAndFoundStatus.LOST, LostAndFoundStatus.FOUND]),
+        }
+      : {
+          status: In([LostAndFoundStatus.LOST, LostAndFoundStatus.FOUND]),
+          createdAt: LessThanOrEqual(cutoff),
+        };
+
+    const result = await this.repoLaporan.update(where, {
+      status: LostAndFoundStatus.ARCHIVED,
+      archivedAt: now,
+      archiveReason: ids?.length ? 'manual_admin' : 'expired_30d',
+    });
+
+    return {
+      status: 200,
+      message: 'Sukses',
+      data: {
+        archivedCount: result.affected ?? 0,
+        archiveDays: days,
+      },
+    };
+  }
+
   async updateStatusReport(
     id: string,
     updateStatusDto: UpdateStatusReportsDto,
@@ -340,6 +467,15 @@ export class ReportsService {
     }
 
     laporan.status = updateStatusDto.status;
+    if (updateStatusDto.status === LostAndFoundStatus.HANDED_OVER) {
+      laporan.handedOverAt = new Date();
+    } else if (updateStatusDto.status === LostAndFoundStatus.ARCHIVED) {
+      laporan.archivedAt = new Date();
+      laporan.archiveReason = 'manual_admin';
+    } else {
+      laporan.archivedAt = null;
+      laporan.archiveReason = null;
+    }
 
     await this.repoLaporan.save(laporan);
 
