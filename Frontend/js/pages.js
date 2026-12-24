@@ -325,10 +325,12 @@
       infoEl.innerHTML = `<span class="tag-id">${esc(id)}</span> <span class="stat-skel" style="width:160px;height:14px;display:inline-block;vertical-align:middle" aria-hidden="true"></span> <small class="muted">Memuat detail barang…</small>`;
       $$("[data-back]").forEach((a) => (a.href = "/barang?id=" + encodeURIComponent(id)));
 
+      let proof;
       if (f) {
         liveClear(f);
         counter(f.claim_details, 1000);
         bindContactField(f);
+        proof = bindPhoto(f.proof);
         $$("input, select, textarea, button", f).forEach((el) => { el.disabled = true; });
       }
 
@@ -358,8 +360,17 @@
       infoEl.innerHTML = `<b>${esc(capFirst(r.item_name))}</b> · ${esc(place(r))} · <span class="tag-id">${esc(r.id)}</span>`;
       $$("[data-back]").forEach((a) => (a.href = "/barang?id=" + encodeURIComponent(r.id)));
       $$("input, select, textarea, button", f).forEach((el) => { el.disabled = false; });
-
-      const proof = bindPhoto(f.proof);
+      // Segarkan opsi <select> agar AXTree Chromium tidak menyisakan state disabled lama pada <option>
+      $$("select", f).forEach((sel) => {
+        const val = sel.value;
+        sel.replaceChildren(...[...sel.options].map((o) => {
+          const c = o.cloneNode(true);
+          c.disabled = false;
+          c.removeAttribute("disabled");
+          return c;
+        }));
+        sel.value = val;
+      });
       const guard = spamGuard(f, "klaim");
       const btnClaim = $("button[type=submit]", f);
       if (f.consent && btnClaim) {

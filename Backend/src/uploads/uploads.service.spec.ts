@@ -1,10 +1,10 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, PayloadTooLargeException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { ClaimProof } from '../entities/claim-proof.entity.js';
 import { ReportPhoto } from '../entities/report-photo.entity.js';
-import { MAX_IMAGE_BYTES } from '../utills/image.utills.js';
+import { ImageUploadExceptionFilter, MAX_IMAGE_BYTES } from '../utills/image.utills.js';
 import { UploadsService } from './uploads.service.js';
 
 describe('UploadsService', () => {
@@ -73,5 +73,15 @@ describe('UploadsService', () => {
     const res = await service.saveClaimProof({ buffer: buf, size: buf.length });
     expect(res.mime).toBe('image/png');
     expect(res.filename).toMatch(/\.png$/);
+  });
+
+  it('ImageUploadExceptionFilter mengembalikan pesan 413 Bahasa Indonesia 3 MB', () => {
+    const filter = new ImageUploadExceptionFilter();
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
+    const host = { switchToHttp: () => ({ getResponse: () => ({ status }) }) } as any;
+    filter.catch(new PayloadTooLargeException('File too large'), host);
+    expect(status).toHaveBeenCalledWith(413);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ message: 'Ukuran foto maksimal 3 MB.' }));
   });
 });

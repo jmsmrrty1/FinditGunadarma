@@ -9,6 +9,7 @@ import {
   Put,
   Query,
   UploadedFile,
+  UseFilters,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -24,9 +25,13 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Throttle } from '../common/throttler.js';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { IMAGE_UPLOAD_OPTIONS } from '../utills/image.utills.js';
+import {
+  IMAGE_UPLOAD_OPTIONS,
+  ImageUploadExceptionFilter,
+} from '../utills/image.utills.js';
 
 @Controller('reports')
+@UseFilters(ImageUploadExceptionFilter)
 export class ReportsController {
   constructor(private readonly laporanService: ReportsService) {}
 

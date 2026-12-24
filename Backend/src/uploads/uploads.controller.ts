@@ -7,17 +7,22 @@ import {
   Post,
   Res,
   UploadedFile,
+  UseFilters,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { Throttle } from '../common/throttler.js';
-import { MAX_IMAGE_BYTES } from '../utills/image.utills.js';
+import {
+  ImageUploadExceptionFilter,
+  MAX_IMAGE_BYTES,
+} from '../utills/image.utills.js';
 import { UploadsService } from './uploads.service.js';
 
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Controller('uploads')
+@UseFilters(ImageUploadExceptionFilter)
 export class UploadsController {
   constructor(private readonly service: UploadsService) {}
 

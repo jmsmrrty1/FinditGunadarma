@@ -67,7 +67,7 @@ Catatan penting backend (frontend hanya tampilan):
 - Kembalikan field publik saja untuk `GET /api/reports*` (lihat fungsi `pub()` di data.js untuk daftar field).
 - Simpan `manage_code`, `check_code`, dan `handover_code` sebagai hash. Tampilkan kode asli hanya sekali saat dibuat.
 - Validasi ulang semua input, ukuran/tipe foto, dan batasi laju request. Honeypot dan jeda di klien hanya lapisan tambahan.
-- Foto kini dikecilkan di browser (maks 900 px, JPEG) dan dikirim lewat multipart FormData. Batas upload backend (`MAX_IMAGE_BYTES`) dan frontend disamakan menjadi **3 MB** (`JPG`, `PNG`, `WebP`) agar aman di bawah batas payload serverless Vercel (4,5 MB).
+- Foto (laporan hilang, laporan temuan, dan foto bukti klaim privat) memakai kebijakan ukuran tunggal **maksimal 3 MB (3 × 1024 × 1024 = 3.145.728 byte)** dengan format **JPG, PNG, atau WebP** di frontend (`site.js`), backend (`MAX_IMAGE_BYTES`), DTO/Multer, test, dan UI. Foto laporan diperkecil di browser (maks 900 px, JPEG) sebelum dikirim lewat `FormData`, sedangkan foto bukti klaim dikirim privat lewat `FormData` field `proof`.
 - Panjang bukti klaim disamakan di backend DTO (`DtoClaims.claim_details_private`) dan frontend (`klaim.html` / `pages.js`): **minimal 20 karakter, maksimal 1000 karakter**.
 
 ## Checklist Pra-Rilis & Keputusan Internal Pengelola (Jangan Tampilkan di Halaman Publik)

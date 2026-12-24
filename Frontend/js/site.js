@@ -178,9 +178,11 @@
   }
   function counter(el, max) {
     el.maxLength = max;
+    const field = el.closest(".field");
+    if ($(".counter", field)) return;
     const c = document.createElement("div");
     c.className = "counter";
-    el.closest(".field").append(c);
+    field.append(c);
     const u = () => (c.textContent = `${el.value.length}/${max}`);
     el.addEventListener("input", u); u();
   }
@@ -229,7 +231,9 @@
     } finally { URL.revokeObjectURL(url); }
   }
   function bindPhoto(input) {
+    if (input._fiPhotoState) return input._fiPhotoState;
     const state = { data: "" };
+    input._fiPhotoState = state;
     const field = input.closest(".field");
     input.hidden = true;
     input.classList.add("hide");
@@ -299,10 +303,13 @@
   // pencegahan spam sisi klien: honeypot, jeda minimal, dan cooldown. Server tetap wajib memvalidasi ulang.
   function spamGuard(form, key) {
     const born = Date.now();
-    const hp = document.createElement("div");
-    hp.className = "hp"; hp.setAttribute("aria-hidden", "true");
-    hp.innerHTML = '<input name="_gotcha_hp" aria-hidden="true" aria-label="Kosongkan" tabindex="-1" autocomplete="new-password">';
-    form.append(hp);
+    let hp = $(".hp", form);
+    if (!hp) {
+      hp = document.createElement("div");
+      hp.className = "hp"; hp.setAttribute("aria-hidden", "true");
+      hp.innerHTML = '<input name="_gotcha_hp" aria-hidden="true" aria-label="Kosongkan" tabindex="-1" autocomplete="new-password">';
+      form.append(hp);
+    }
     return () => {
       if ($("input", hp).value) return "Terdeteksi sebagai spam.";
       if (Date.now() - born < 2500) return "Terlalu cepat. Tunggu sebentar lalu kirim lagi.";

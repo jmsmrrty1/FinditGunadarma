@@ -1,6 +1,12 @@
-import { BadRequestException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  Catch,
+  type ExceptionFilter,
+  PayloadTooLargeException,
+} from '@nestjs/common';
 
-export const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (selaras frontend & batas payload Vercel 4.5 MB)
+export const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (3.145.728 byte, selaras frontend & batas payload Vercel 4,5 MB)
 
 /**
  * Pola path gambar hasil upload. Pakai di DTO laporan agar photo_url
@@ -57,3 +63,15 @@ export const IMAGE_UPLOAD_OPTIONS = {
     cb(null, true);
   },
 };
+
+@Catch(PayloadTooLargeException)
+export class ImageUploadExceptionFilter implements ExceptionFilter {
+  catch(_exception: PayloadTooLargeException, host: ArgumentsHost) {
+    const res = host.switchToHttp().getResponse();
+    res.status(413).json({
+      statusCode: 413,
+      message: 'Ukuran foto maksimal 3 MB.',
+      error: 'Payload Too Large',
+    });
+  }
+}
