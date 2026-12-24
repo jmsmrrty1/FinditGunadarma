@@ -324,6 +324,8 @@
 
     const drawer = document.createElement("nav");
     drawer.className = "drawer"; drawer.setAttribute("aria-label", "Menu utama");
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.inert = true;
     drawer.innerHTML = NAV.map(([h, t, k]) => `<a href="${h}" ${k === page ? 'class="on"' : ""}>${t}</a>`).join("");
 
     const scrim = document.createElement("div");
@@ -334,6 +336,8 @@
     const btn = $(".menu-btn", nav);
     const closeDrawer = () => {
       drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.inert = true;
       scrim.classList.remove("open");
       document.body.style.overflow = "";
       btn.setAttribute("aria-expanded", "false");
@@ -341,6 +345,8 @@
     };
     btn.onclick = () => {
       const o = drawer.classList.toggle("open");
+      drawer.setAttribute("aria-hidden", String(!o));
+      drawer.inert = !o;
       scrim.classList.toggle("open", o);
       document.body.style.overflow = o ? "hidden" : "";
       btn.setAttribute("aria-expanded", o);

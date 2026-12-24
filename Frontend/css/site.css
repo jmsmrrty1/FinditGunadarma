@@ -196,13 +196,15 @@ h1, h2, h3, h4 {
   flex-direction: column;
   transform: translateY(-100%);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.22s ease;
   overflow-y: auto;
 }
 .drawer.open {
   transform: translateY(0);
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 .drawer a { color: #fff; padding: 16px 4px; font-size: 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
@@ -429,6 +431,10 @@ input[type="file"]::file-selector-button:hover { background: var(--plum-100); co
   .hero { padding: 44px 5% 58px; }
   .hero-in { grid-template-columns: 1fr; gap: 0; }
   .hero-photo { display: none !important; }
+}
+@media (max-width: 480px) {
+  .hero-search input { font-size: 0.88rem; padding: 0 10px; }
+  .hero-search .btn { padding: 0 14px; font-size: 0.9rem; }
 }
 
 /* ---------- section beranda (floating stats & steps) ---------- */
