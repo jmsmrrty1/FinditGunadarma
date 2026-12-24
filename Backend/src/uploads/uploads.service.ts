@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { UPLOADED_IMAGE_PATH_REGEX, detectImageType } from '../utills/image.utills.js';
 
@@ -16,17 +17,23 @@ export class UploadsService implements OnModuleInit {
   private readonly baseUrl: string;
 
   constructor(config: ConfigService) {
-    this.dir = resolve(
-      process.cwd(), // ESM tidak punya __dirname, jalankan server dari root project
-      config.get<string>('UPLOAD_DIR') ?? 'uploads',
-      'reports',
-    );
+    const configuredDir = config.get<string>('UPLOAD_DIR');
+    const baseDir = configuredDir
+      ? resolve(process.cwd(), configuredDir)
+      : process.env.VERCEL
+        ? join(tmpdir(), 'uploads')
+        : resolve(process.cwd(), 'uploads');
+    this.dir = join(baseDir, 'reports');
     const rawUrl = config.get<string>('BASE_URL') ?? config.get<string>('APP_URL');
     this.baseUrl = rawUrl?.replace(/\/$/, '') ?? 'http://localhost:3000';
   }
 
   async onModuleInit() {
-    await mkdir(this.dir, { recursive: true });
+    try {
+      await mkdir(this.dir, { recursive: true });
+    } catch (err) {
+      console.warn('UploadsService mkdir skipped:', err);
+    }
   }
 
   async saveImage(file: { buffer: Buffer; size: number }) {
