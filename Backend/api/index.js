@@ -1,11 +1,13 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from '../dist/app.module.js';
 
 let cachedApp;
 
 async function getApp() {
   if (!cachedApp) {
+    const { AppModule, ObserveInstrument } = await import(
+      '../dist/app.module.js'
+    );
     const app = await NestFactory.create(AppModule, {
       instrument: ObserveInstrument,
     });
