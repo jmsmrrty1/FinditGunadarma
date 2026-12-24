@@ -66,7 +66,10 @@
         f.value.autocomplete = "tel";
       }
     };
-    f.method.addEventListener("change", update);
+    if (!f.method._fiContactBound) {
+      f.method._fiContactBound = true;
+      f.method.addEventListener("change", update);
+    }
     update();
   };
 
@@ -360,17 +363,20 @@
       infoEl.innerHTML = `<b>${esc(capFirst(r.item_name))}</b> · ${esc(place(r))} · <span class="tag-id">${esc(r.id)}</span>`;
       $$("[data-back]").forEach((a) => (a.href = "/barang?id=" + encodeURIComponent(r.id)));
       $$("input, select, textarea, button", f).forEach((el) => { el.disabled = false; });
-      // Segarkan opsi <select> agar AXTree Chromium tidak menyisakan state disabled lama pada <option>
+      // Ganti node <select> agar AXTree Chromium membangun ulang AXMenuList tanpa status disabled lama pada <option>
       $$("select", f).forEach((sel) => {
         const val = sel.value;
-        sel.replaceChildren(...[...sel.options].map((o) => {
-          const c = o.cloneNode(true);
-          c.disabled = false;
-          c.removeAttribute("disabled");
-          return c;
-        }));
-        sel.value = val;
+        const fresh = sel.cloneNode(true);
+        fresh.disabled = false;
+        fresh.removeAttribute("disabled");
+        [...fresh.options].forEach((o) => {
+          o.disabled = false;
+          o.removeAttribute("disabled");
+        });
+        fresh.value = val;
+        sel.replaceWith(fresh);
       });
+      bindContactField(f);
       const guard = spamGuard(f, "klaim");
       const btnClaim = $("button[type=submit]", f);
       if (f.consent && btnClaim) {
