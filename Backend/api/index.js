@@ -5,12 +5,8 @@ let cachedApp;
 
 async function getApp() {
   if (!cachedApp) {
-    const { AppModule, ObserveInstrument } = await import(
-      '../dist/app.module.js'
-    );
-    const app = await NestFactory.create(AppModule, {
-      instrument: ObserveInstrument,
-    });
+    const { AppModule } = await import('../dist/app.module.js');
+    const app = await NestFactory.create(AppModule);
     app.useGlobalPipes(
       new ValidationPipe({
         transform: true,

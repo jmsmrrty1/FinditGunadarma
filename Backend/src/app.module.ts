@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -15,7 +14,9 @@ import { AuthModule } from './auth/auth.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { AdminModule } from './admin/admin.module.js';
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+// ObserveModule hanya diaktifkan jika OBSERVE_APP_KEY diisi
+const observeEnabled = Boolean(process.env.OBSERVE_APP_KEY);
+export const ObserveInstrument = undefined;
 
 @Module({
   imports: [
@@ -47,11 +48,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
           synchronize: false,
         };
       },
-    }),
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'finditgunadarma',
     }),
     ReportsModule,
     CategoriesModule,
