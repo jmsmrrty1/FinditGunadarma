@@ -3,10 +3,11 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/admin/(dashboard|laporan|moderasi|klaim|pengaturan)",
-      "destination": "/admin/index.html"
-    }
+    { "source": "/admin/dashboard", "destination": "/admin/index.html" },
+    { "source": "/admin/laporan", "destination": "/admin/index.html" },
+    { "source": "/admin/moderasi", "destination": "/admin/index.html" },
+    { "source": "/admin/klaim", "destination": "/admin/index.html" },
+    { "source": "/admin/pengaturan", "destination": "/admin/index.html" }
   ],
   "headers": [
     {
