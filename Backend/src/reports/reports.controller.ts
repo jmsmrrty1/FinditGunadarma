@@ -27,12 +27,14 @@ async findOne(@Param("id") id: string) {
 }
 
 @Put("/update/:id")
+@Throttle({default: {limit: 10, ttl: 60_000}})
 @UseInterceptors(FileInterceptor('photo', IMAGE_UPLOAD_OPTIONS))
 async update(@Param("id") id: string, @Body() updateDto: UpdateDto, @UploadedFile() photo?: Express.Multer.File) {
   return this.laporanService.update(id, updateDto, photo)
 }
 
 @Delete("/delete/:id")
+@Throttle({default: {limit: 10, ttl: 60_000}})
 async delete(@Param("id") id: string, @Body() body: DeleteReportDto) {
   return this.laporanService.delete(id, body.manage_code)
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Claims } from '../entities/claims.entity.js';
 import { FindOptionsOrder, FindOptionsWhere, Like, Repository } from 'typeorm';
@@ -28,6 +28,10 @@ export class ClaimsService {
         throw new NotFoundException("Maaf, Tidak Ditemukan Laporan Pengguna")
     }
 
+    if (report.report_type !== 'found') {
+      throw new BadRequestException('Klaim hanya dapat diajukan untuk laporan barang ditemukan');
+    }
+
     const klaimBaru = this.repoKlaim.create({
         claimant_name: buatKlaim.claimant_name,
         student_number_optional: buatKlaim.student_number_optional,
@@ -41,7 +45,11 @@ export class ClaimsService {
     return {
         status: 201,
         message: "Sukses",
-        data: createKlaim
+        data: {
+          id: createKlaim.id,
+          status: createKlaim.status,
+          createdAt: createKlaim.createdAt,
+        }
     }
   }
 
@@ -61,13 +69,21 @@ export class ClaimsService {
 
     const [ rows, total ]= await this.repoKlaim.findAndCount({
       where,
+      relations: { report: true },
       select: {
         id: true,
         claimant_name: true,
         student_number_optional: true,
+        contact_private: true,
+        claim_details_private: true,
         status: true,
         createdAt: true,
-        reviewedAt: true
+        reviewedAt: true,
+        report: {
+          id: true,
+          item_name: true,
+          report_type: true,
+        },
       },
       order: orderBy,
       skip: getSkip(page, limit),

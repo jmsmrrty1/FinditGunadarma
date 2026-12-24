@@ -18,7 +18,7 @@
   <body class="admin">
     <div class="login">
       <section class="login-art">
-        <a href="../index.html" class="logo" aria-label="FindIt">
+        <a href="/" class="logo" aria-label="FindIt">
           <div class="logo-badge">
             <img src="../asset/logo-icon.png" alt="" class="logo-icon" />
             <span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span>
@@ -39,43 +39,12 @@
             <span class="pw"><input name="password" type="password" required minlength="8" autocomplete="current-password" /><button type="button" id="eye" aria-label="Tampilkan kata sandi"><i class="fa-regular fa-eye"></i></button></span>
           </label>
           <button class="btn p block" type="submit">Masuk</button>
-          <p class="notice warn" id="demo"><i class="fa-solid fa-flask"></i><span>Backend belum tersambung. Mode demo menerima username minimal 3 karakter dan kata sandi minimal 8 karakter. Data hanya tersimpan di browser ini.</span></p>
-          <a class="link" href="../index.html" style="font-size: 0.88rem">Kembali ke website</a>
+          <a class="link" href="/" style="font-size: 0.88rem">Kembali ke website</a>
         </form>
       </section>
     </div>
     <script src="../js/data.js"></script>
     <script src="../js/site.js"></script>
-    <script>
-      (() => {
-        const { $, checkForm, liveClear, busy } = FI;
-        if (API.admin.session()) return location.replace("index.html");
-        const f = $("#f");
-        liveClear(f);
-        $("#eye").onclick = () => {
-          const t = f.password.type === "password";
-          f.password.type = t ? "text" : "password";
-          $("#eye i").className = "fa-regular " + (t ? "fa-eye-slash" : "fa-eye");
-          $("#eye").setAttribute("aria-label", t ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
-        };
-        f.onsubmit = async (e) => {
-          e.preventDefault();
-          $("#err").classList.add("hide");
-          if (!checkForm(f)) return;
-          const b = $("button.p", f);
-          busy(b, true, "Memeriksa");
-          try {
-            const s = await API.admin.login(f.username.value.trim(), f.password.value);
-            location.href = "index.html";
-          } catch (err) {
-            $("#err span").textContent = err.message;
-            $("#err").classList.remove("hide");
-            busy(b, false);
-            f.password.value = "";
-            f.password.focus();
-          }
-        };
-      })();
-    </script>
+    <script src="../js/login.js"></script>
   </body>
 </html>

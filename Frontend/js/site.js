@@ -32,7 +32,7 @@
     if (!url || typeof url !== "string") return "";
     const s = url.trim();
     if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
-    if (/^(asset\/|https:\/\/)[a-zA-Z0-9_\-./]+\.(jpe?g|png|webp)$/i.test(s)) return esc(s);
+    if (/^(asset\/|https:\/\/)[a-zA-Z0-9_\-./:]+\.(jpe?g|png|webp)$/i.test(s)) return esc(s);
     return "";
   };
 
@@ -232,7 +232,7 @@
   }
 
   /* ---------- layout publik ---------- */
-  const NAV = [["index.html", "Beranda", "home"], ["cari.html", "Cari Barang", "cari"], ["lapor.html", "Laporkan Barang", "lapor"], ["tentang.html", "Tentang", "tentang"]];
+  const NAV = [["/", "Beranda", "home"], ["/cari", "Cari Barang", "cari"], ["/lapor", "Laporkan Barang", "lapor"], ["/tentang", "Tentang", "tentang"]];
   function layout() {
     const page = document.body.dataset.nav;
     const skip = document.createElement("a");
@@ -240,7 +240,7 @@
 
     const nav = document.createElement("header");
     nav.className = "nav";
-    nav.innerHTML = `<a href="index.html" class="logo" aria-label="FindIt">
+    nav.innerHTML = `<a href="/" class="logo" aria-label="FindIt">
       <div class="logo-badge">
         <img src="asset/logo-icon.png" alt="" class="logo-icon" />
         <span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span>
@@ -281,8 +281,8 @@
     f.className = "site-footer";
     f.innerHTML = `<div class="footer-in"><div class="footer-top">
       <div class="footer-brand"><h3>FindIt Gunadarma</h3><p>Satu tempat untuk mencari barang yang hilang, melaporkan barang yang ditemukan, dan mengajukan klaim dengan aman. Website ini hanya media informasi, bukan tempat penyimpanan barang.</p></div>
-      <div class="footer-col"><h4>Halaman</h4><a href="index.html">Beranda</a><a href="cari.html">Cari Barang</a><a href="lapor.html">Laporkan Barang</a><a href="arsip.html">Arsip Barang Belum Diklaim</a></div>
-      <div class="footer-col"><h4>Laporan dan Klaim</h4><a href="kelola.html">Kelola Laporan</a><a href="status-klaim.html">Status Klaim</a><a href="privasi.html">Kebijakan Privasi</a><a href="admin/login.html">Masuk Admin</a></div>
+      <div class="footer-col"><h4>Halaman</h4><a href="/">Beranda</a><a href="/cari">Cari Barang</a><a href="/lapor">Laporkan Barang</a><a href="/arsip">Arsip Barang Belum Diklaim</a></div>
+      <div class="footer-col"><h4>Laporan &amp; Privasi</h4><a href="/kelola">Kelola Laporan</a><a href="/privasi">Kebijakan Privasi</a><a href="/admin/login">Masuk Admin</a></div>
       <div class="footer-col"><h4>Kontak</h4><a href="https://wa.me/62859106743454" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer">Instagram</a><span>Jl. Akses UI, Kelapa Dua, Cimanggis, Depok</span></div>
     </div><div class="footer-bottom"><p>&copy; 2026 FindIt Gunadarma. Semua hak dilindungi.</p>
       <div class="footer-socials"><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a><a href="mailto:findit@gunadarma.ac.id" aria-label="Email"><i class="fa-regular fa-envelope"></i></a></div></div></div>`;

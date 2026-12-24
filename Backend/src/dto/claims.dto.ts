@@ -3,9 +3,11 @@ import {
   IsDateString,
   IsEnum,
   IsIn,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
 } from 'class-validator';
 import { PaginationDto } from './pagination.dto.js';
 import { ClaimStatus } from '../entities/claims.entity.js';
@@ -27,20 +29,33 @@ export const REPORT_ID_REGEX = /^(FIND|LOST)-\d{5,}$/;
 export type ClaimSortField = (typeof CLAIM_SORT_FIELDS)[number];
 
 export class DtoClaims {
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toUpperCase() : value,
+  )
   @IsString()
+  @Matches(REPORT_ID_REGEX, {
+    message: 'Format reportId tidak valid, contoh: FIND-26001',
+  })
   reportId: string;
 
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
   claimant_name: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(30)
   student_number_optional?: string;
 
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
   contact_private: string;
 
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(1000)
   claim_details_private: string;
 }
 

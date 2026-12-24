@@ -160,9 +160,9 @@
     klaimSukses() {
       const l = takeFlash("last");
       if (!l || l.kind !== "klaim") { $("#hasil").classList.add("hide"); $("#kosong").classList.remove("hide"); return; }
-      $("#kid").textContent = l.id; $("#kcode").textContent = l.check_code; $("#kitem").textContent = l.item;
-      $("#cp1").onclick = (e) => copy(l.id, "ID klaim tersalin", e.currentTarget); $("#cp2").onclick = (e) => copy(l.check_code, "Kode cek tersalin", e.currentTarget);
-      $("#cek").href = "status-klaim.html?id=" + l.id;
+      $("#kid").textContent = l.id;
+      $("#kitem").textContent = l.item;
+      $("#cp1").onclick = (e) => copy(l.id, "ID klaim tersalin", e.currentTarget);
     },
 
     /* ================= STATUS KLAIM ================= */

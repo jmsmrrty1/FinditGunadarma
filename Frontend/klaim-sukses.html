@@ -20,15 +20,14 @@
       <div class="card done" id="hasil">
         <i class="fa-solid fa-circle-check big"></i>
         <h1>Klaim terkirim</h1>
-        <p class="note">Klaim untuk <b id="kitem"></b> sedang menunggu pemeriksaan.</p>
+        <p class="note">Klaim untuk <b id="kitem"></b> sedang menunggu pemeriksaan admin.</p>
         <div class="codebox">
-          <div class="code-row"><div><small>ID klaim</small><code id="kid"></code></div><button class="btn sm" id="cp1" type="button">Salin</button></div>
-          <div class="code-row secret"><div><small>Kode cek status (rahasia)</small><code id="kcode"></code></div><button class="btn sm" id="cp2" type="button">Salin</button></div>
+          <div class="code-row"><div><small>Nomor referensi klaim</small><code id="kid"></code></div><button class="btn sm" id="cp1" type="button">Salin</button></div>
         </div>
-        <p class="notice warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Simpan dua kode ini. Kode cek hanya muncul sekarang dan dibutuhkan untuk melihat status klaim.</span></p>
-        <div class="next"><a class="btn p" id="cek" href="status-klaim.html">Cek status klaim</a> <a class="btn" href="cari.html">Kembali ke Cari Barang</a></div>
+        <p class="notice"><i class="fa-solid fa-shield-halved"></i><span>Kamu tidak perlu menghafal kode tambahan. Admin akan memeriksa bukti kepemilikan dan menghubungimu melalui kontak privat yang sudah kamu isi.</span></p>
+        <div class="next"><a class="btn p" href="/cari">Kembali ke Cari Barang</a> <a class="btn" href="/">Ke Beranda</a></div>
       </div>
-      <div class="card done hide" id="kosong"><h1>Tidak ada klaim baru</h1><p class="note">Untuk melihat klaim yang sudah dikirim, buka halaman status klaim.</p><div class="next"><a class="btn p" href="status-klaim.html">Cek status klaim</a></div></div>
+      <div class="card done hide" id="kosong"><h1>Tidak ada klaim baru</h1><p class="note">Ajukan klaim melalui halaman detail barang ditemukan.</p><div class="next"><a class="btn p" href="/cari">Ke Cari Barang</a></div></div>
     </main>
 
     <script src="js/data.js"></script>

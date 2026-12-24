@@ -1,26 +1,49 @@
-import { PartialType } from "@nestjs/mapped-types";
-import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class DTOContact {
-    @IsInt()
-    @IsOptional()
-    id: number;
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  reportId: string;
 
-    @IsString()
-    @IsNotEmpty()
-    reportId: string;
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  manage_code: string;
 
-    @IsString()
-    @IsNotEmpty()
-    contact_name: string;
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  contact_name: string;
 
-    @IsString()
-    @IsNotEmpty()
-    contact_method: string;
+  @IsString()
+  @IsIn(['Email', 'WhatsApp'])
+  contact_method: string;
 
-    @IsString()
-    @IsNotEmpty()
-    contact_value: string;
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  contact_value: string;
 }
 
-export class updateContact extends PartialType(DTOContact) {}
+export class updateContact {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  manage_code: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  contact_name?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsIn(['Email', 'WhatsApp'])
+  contact_method?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(150)
+  contact_value?: string;
+}

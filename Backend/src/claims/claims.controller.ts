@@ -15,6 +15,7 @@ import {
   UpdateClaimStatusDto,
 } from '../dto/claims.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { Throttle } from '../common/throttler.js';
 
 @Controller('claims')
 export class ClaimsController {
@@ -22,6 +23,7 @@ export class ClaimsController {
 
   // Untuk Pengguna
   @Post('/create')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async create(@Body() createKlaim: DtoClaims) {
     return this.servisKlaim.create(createKlaim);
   }

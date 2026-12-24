@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
@@ -32,15 +33,17 @@ export const REPORT_SORT_FIELDS = [
 export type ReportSortField = (typeof REPORT_SORT_FIELDS)[number];
 export class DtoLaporan {
   @IsString()
-  @IsNotEmpty()
+  @IsIn(['lost', 'found'])
   report_type: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(150)
   item_name: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(2000)
   description_public: string;
 
   @Type(() => Number)
@@ -59,6 +62,7 @@ export class DtoLaporan {
 
   @IsString()
   @IsOptional()
+  @MaxLength(50)
   event_time_optional?: string;
 
   @IsString()
@@ -75,12 +79,14 @@ export class DtoLaporan {
 export class UpdateDto extends PartialType(DtoLaporan) {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(128)
   manage_code: string;
 }
 
 export class DeleteReportDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(128)
   manage_code: string;
 }
 

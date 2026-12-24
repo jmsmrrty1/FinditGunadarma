@@ -59,10 +59,18 @@
       headers.set("Content-Type", "application/json");
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers,
-    });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+        signal: ctl.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
 
     const text = await res.text();
     let json = null;
@@ -73,6 +81,9 @@
     }
 
     if (!res.ok) {
+      if (res.status === 401 && options.token) {
+        sessionStorage.removeItem(SESSION);
+      }
       const msg =
         (Array.isArray(json?.message)
           ? json.message.join(", ")
@@ -195,7 +206,7 @@
   };
 
   async function fetchAllReports(params = {}) {
-    const qs = new URLSearchParams({ limit: "100", ...params });
+    const qs = new URLSearchParams({ limit: "50", ...params });
     const res = await apiFetch(`/reports/findAll?${qs.toString()}`);
     const rows = Array.isArray(res?.data) ? res.data : [];
     return rows.map(mapReport).filter(Boolean);
@@ -320,11 +331,12 @@
       const created = res?.data;
       if (!created?.id) throw new Error("Gagal menyimpan laporan.");
 
-      if (p.contact?.value) {
+      if (p.contact?.value && created.manage_code) {
         await apiFetch("/private-contacts/create", {
           method: "POST",
           body: JSON.stringify({
             reportId: created.id,
+            manage_code: created.manage_code,
             contact_name: p.contact.name || "Pelapor",
             contact_method: p.contact.method || "WhatsApp",
             contact_value: p.contact.value,
@@ -539,7 +551,7 @@
 
       async claims(f = {}) {
         const s = needAdmin();
-        const qs = new URLSearchParams({ limit: "100" });
+        const qs = new URLSearchParams({ limit: "50" });
         const res = await apiFetch(`/admin/claims/find?${qs.toString()}`, {
           token: s.token,
         });
