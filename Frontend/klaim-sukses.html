@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Klaim Terkirim | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="cari" data-page="klaimSukses">
+
+    <main class="wrap narrow" id="main">
+      <div class="card done" id="hasil">
+        <i class="fa-solid fa-circle-check big"></i>
+        <h1>Klaim terkirim</h1>
+        <p class="note">Klaim untuk <b id="kitem"></b> sedang menunggu pemeriksaan.</p>
+        <div class="codebox">
+          <div class="code-row"><div><small>ID klaim</small><code id="kid"></code></div><button class="btn sm" id="cp1" type="button">Salin</button></div>
+          <div class="code-row secret"><div><small>Kode cek status (rahasia)</small><code id="kcode"></code></div><button class="btn sm" id="cp2" type="button">Salin</button></div>
+        </div>
+        <p class="notice warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Simpan dua kode ini. Kode cek hanya muncul sekarang dan dibutuhkan untuk melihat status klaim.</span></p>
+        <div class="next"><a class="btn p" id="cek" href="status-klaim.html">Cek status klaim</a> <a class="btn" href="cari.html">Kembali ke Cari Barang</a></div>
+      </div>
+      <div class="card done hide" id="kosong"><h1>Tidak ada klaim baru</h1><p class="note">Untuk melihat klaim yang sudah dikirim, buka halaman status klaim.</p><div class="next"><a class="btn p" href="status-klaim.html">Cek status klaim</a></div></div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

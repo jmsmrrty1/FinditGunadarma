@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Detail Barang | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="cari" data-page="barang">
+
+    <main class="wrap" id="main">
+      <a class="back-link" href="cari.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke hasil</a>
+      <div class="detail-wrap" id="ada">
+        <div class="dimg" id="dIc"></div>
+        <div class="card dcard">
+          <div id="dTop"></div>
+          <h1 id="dNama"></h1>
+          <ul class="meta" id="dMeta"></ul>
+          <p class="desk" id="dDesk"></p>
+          <p class="notice" id="dNote"></p>
+          <div id="dAct"></div>
+        </div>
+      </div>
+      <section class="hide" id="sug" style="margin-top: 36px">
+        <h2 style="font-size: 1.2rem">Laporan temuan yang mungkin cocok</h2>
+        <p class="note">Ini hanya saran berdasarkan kategori, kata kunci, lokasi, dan tanggal. Belum tentu barang yang sama.</p>
+        <div class="match-list" id="sugList"></div>
+      </section>
+      <div class="card done hide" id="tidak">
+        <h1>Laporan tidak ditemukan</h1>
+        <p class="note">Mungkin laporannya belum disetujui admin, sudah ditarik, atau ID-nya salah.</p>
+        <div class="next"><a class="btn p" href="cari.html">Kembali ke Cari Barang</a></div>
+      </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

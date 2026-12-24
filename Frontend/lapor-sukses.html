@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Laporan Terkirim | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="lapor" data-page="laporSukses">
+
+    <main class="wrap narrow" id="main">
+      <div class="card done" id="hasil">
+        <i class="fa-solid fa-circle-check big"></i>
+        <h1>Laporan terkirim</h1>
+        <p id="stat" style="margin-top: 6px"></p>
+        <p class="note" id="note"></p>
+        <div class="codebox">
+          <div class="code-row"><div><small>ID laporan (boleh dibagikan)</small><code id="idLap"></code></div><button class="btn sm" id="cp1" type="button">Salin</button></div>
+          <div class="code-row secret"><div><small>Kode pengelolaan (rahasia)</small><code id="mcode"></code></div><button class="btn sm" id="cp2" type="button">Salin</button></div>
+        </div>
+        <p class="notice warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Simpan kode pengelolaan sekarang. Kode ini tidak ditampilkan lagi dan dipakai untuk memantau laporan, melihat klaim, atau menariknya. ID laporan saja tidak cukup.</span></p>
+        <div class="acts" style="margin-top: 12px"><button class="btn" id="dl" type="button"><i class="fa-solid fa-download"></i> Simpan sebagai file</button><a class="btn dark" href="kelola.html">Kelola laporan</a></div>
+
+        <div class="next hide" id="next-hilang">
+          <h2 style="font-size: 1.05rem">Laporan temuan yang mungkin mirip</h2>
+          <p class="note" style="margin-top: 4px">Ini hanya saran, bukan kepastian. Buka detailnya dan ajukan klaim jika yakin.</p>
+          <div class="match-list" id="sugList"></div>
+          <p style="margin-top: 14px"><a class="btn p" href="cari.html">Lihat semua barang ditemukan</a></p>
+        </div>
+        <div class="next hide" id="next-temu">
+          <p class="note" style="margin-top: 0">Simpan barangnya dengan aman. Jangan menyerahkan barang hanya karena seseorang menyebut ID laporan. Tunggu klaim lewat website dan minta kode serah terima.</p>
+          <p style="margin-top: 14px"><a class="btn p" href="index.html">Kembali ke beranda</a></p>
+        </div>
+      </div>
+      <div class="card done hide" id="kosong"><h1>Tidak ada laporan baru</h1><p class="note">Halaman ini hanya muncul setelah kamu mengirim laporan.</p><div class="next"><a class="btn p" href="lapor.html">Buat laporan</a></div></div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

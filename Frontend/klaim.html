@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ajukan Klaim | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="cari" data-page="klaim">
+
+    <main class="wrap" id="main">
+      <a class="back-link" href="cari.html" data-back><i class="fa-solid fa-arrow-left"></i> Kembali ke detail barang</a>
+      <div class="lapor-grid" id="ada">
+        <form class="card form" id="f" novalidate>
+          <h1>Ajukan klaim</h1>
+          <p class="notice" id="info"></p>
+          <div class="grp">
+            <p class="sec">Identitas pengklaim</p>
+            <label class="field">Nama lengkap <input name="claimant_name" required minlength="3" maxlength="80" autocomplete="name" /><small>Dipakai penemu atau admin untuk mengatur serah terima.</small></label>
+            <label class="field">NPM (opsional)<input name="student_number" inputmode="numeric" maxlength="10" autocomplete="off" /><small>Hanya diisi jika diminta. Dipakai untuk administrasi, tidak tampil di publik.</small></label>
+            <div class="row">
+              <label class="field">Kontak<select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
+              <label class="field">Nomor atau email<input name="value" required /></label>
+            </div>
+          </div>
+          <div class="grp">
+            <p class="sec">Bukti kepemilikan</p>
+            <label class="field">Ciri khusus barang<textarea name="claim_details" rows="5" required minlength="20" placeholder="Jelaskan ciri yang tidak terlihat di halaman publik, isi barang, atau kapan dan di mana terakhir kamu melihatnya."></textarea></label>
+            <label class="field">Foto bukti (opsional)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maksimal 3 MB. Foto barang yang sama atau bukti pembelian.</small></label>
+          </div>
+          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> Saya menyatakan barang ini milik saya dan setuju datanya dipakai untuk verifikasi klaim.</label></div>
+          <div class="acts"><a class="btn" href="cari.html" data-back>Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim klaim</button></div>
+        </form>
+        <aside class="card tips">
+          <h2>Biar klaimmu disetujui</h2>
+          <ul>
+            <li><i class="fa-solid fa-key"></i>Sebutkan ciri yang hanya diketahui pemilik asli, misalnya isi, goresan, atau stiker di bagian dalam.</li>
+            <li><i class="fa-solid fa-image"></i>Foto atau bukti pembelian membantu verifikasi.</li>
+            <li><i class="fa-solid fa-user-shield"></i>Nama dan NPM tidak cukup sebagai bukti tunggal.</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="card done hide" id="tidak">
+        <h1>Barang ini tidak bisa diklaim</h1>
+        <p class="note">Laporan belum disetujui, sudah diserahkan, atau diarsipkan.</p>
+        <div class="next"><a class="btn p" href="cari.html">Kembali ke Cari Barang</a></div>
+      </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

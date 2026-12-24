@@ -1,0 +1,53 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kelola Laporan | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="lapor" data-page="kelola">
+
+    <main class="wrap narrow" id="main">
+      <section id="lookup">
+        <h1 class="page-title">Kelola laporan</h1>
+        <p class="sub">Pantau laporanmu tanpa akun. Masukkan ID laporan dan kode pengelolaan yang kamu simpan saat melapor.</p>
+        <form class="card form" id="f" novalidate>
+          <div class="row">
+            <label class="field">ID laporan<input name="id" required placeholder="FIND-26001" autocomplete="off" /></label>
+            <label class="field">Kode pengelolaan<input name="code" required placeholder="XXXX-XXXX" autocomplete="off" /></label>
+          </div>
+          <p class="notice bad hide" id="err"><i class="fa-solid fa-circle-exclamation"></i><span>ID laporan atau kode pengelolaan tidak cocok. Kode pengelolaan berbeda dari ID laporan.</span></p>
+          <div class="acts"><button class="btn p" type="submit"><i class="fa-solid fa-folder-open"></i> Buka laporan</button></div>
+        </form>
+        <p class="note">Kode hilang? Hubungi admin lewat <a class="link" href="https://wa.me/62859106743454">WhatsApp</a> dengan ID laporan.</p>
+      </section>
+
+      <section id="panel" class="hide" style="display: grid; gap: 20px">
+        <button class="back-link" id="back" type="button" style="background: none; border: 0; justify-self: start"><i class="fa-solid fa-arrow-left"></i> Laporan lain</button>
+        <div class="card" style="display: grid; gap: 14px"><div id="rHead"></div><div id="rFix"></div>
+          <div class="hide" id="editBox"><form id="ef" class="form" style="gap: 12px" novalidate>
+            <label class="field">Nama barang<input name="item_name" required maxlength="80" /></label>
+            <label class="field">Deskripsi publik<textarea name="description_public" rows="3" maxlength="400"></textarea></label>
+            <label class="field">Detail lokasi<input name="area_name" maxlength="60" /></label>
+            <div class="acts"><button class="btn p" type="submit">Kirim perbaikan</button></div></form></div>
+        </div>
+        <div class="card"><h2 style="font-size: 1.05rem">Klaim dan tindak lanjut</h2><div id="rClaims" style="margin-top: 12px"></div></div>
+        <div class="card"><h2 style="font-size: 1.05rem">Riwayat status</h2><div id="rHist"></div></div>
+        <button class="btn danger" id="wd" type="button" style="justify-self: start">Tarik laporan ini</button>
+      </section>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

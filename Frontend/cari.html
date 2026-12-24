@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cari Barang | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="cari" data-page="cari">
+
+    <main class="wrap" id="main">
+      <h1 class="page-title">Cari barang</h1>
+      <p class="sub">Cek apakah barangmu sudah ditemukan orang lain. Laporan memakai lokasi umum agar ciri barang tetap aman.</p>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Jenis laporan">
+        <button role="tab" data-type="temu" aria-selected="true">Barang ditemukan</button>
+        <button role="tab" data-type="hilang" aria-selected="false">Barang hilang</button>
+      </div>
+
+      <form class="search" id="sf" role="search">
+        <button class="btn" id="tf" type="button" aria-expanded="false" aria-controls="panel"><i class="fa-solid fa-sliders"></i> Filter</button>
+        <input id="q" type="search" placeholder="Cari nama atau kata kunci" aria-label="Cari barang" autocomplete="off" />
+        <button class="btn p" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
+      </form>
+
+      <div class="card filter" id="panel">
+        <label>Kategori<select id="fk"></select></label>
+        <label>Kampus<select id="fc"></select></label>
+        <label>Gedung atau area<select id="fb"></select></label>
+        <label>Dari tanggal<input id="fd" type="date" /></label>
+        <label>Sampai tanggal<input id="ft" type="date" /></label>
+      </div>
+      <div class="active-filters" id="af"></div>
+
+      <div class="result-bar">
+        <p class="muted" id="jml" aria-live="polite"></p>
+        <label class="sr" for="srt">Urutkan</label>
+        <select id="srt"><option value="new">Terbaru</option><option value="old">Terlama</option></select>
+      </div>
+      <div class="grid" id="list"></div>
+      <div class="more"><button class="btn hide" id="more" type="button">Tampilkan lebih banyak</button></div>
+
+      <p class="note" style="margin-top: 28px">Barangmu belum ada? <a class="link" href="lapor-hilang.html">Laporkan kehilangan</a> atau lihat <a class="link" href="arsip.html">arsip barang yang belum diklaim</a>.</p>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

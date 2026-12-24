@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lapor Penemuan | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="lapor" data-page="lapor" data-type="temu">
+
+    <main class="wrap" id="main">
+      <a class="back-link" href="lapor.html"><i class="fa-solid fa-arrow-left"></i> Kembali</a>
+      <div class="lapor-grid">
+        <form class="card form" id="f" novalidate>
+          <h1>Lapor penemuan</h1>
+          <div class="grp">
+            <p class="sec">Tentang barang</p>
+            <label class="field">Nama atau jenis barang<input name="item_name" required placeholder="Dompet hitam" /></label>
+            <div class="row">
+              <label class="field">Kategori<select name="category" required></select></label>
+              <label class="field">Foto barang (opsional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>Hindari foto yang menampilkan data pribadi. Maksimal 3 MB.</small></label>
+            </div>
+            <label class="field">Deskripsi publik<textarea name="description_public" rows="3" required minlength="10" placeholder="Secukupnya saja"></textarea><small>Sisakan ciri khusus untuk bukti saat klaim. Jangan menulis nomor telepon atau NPM.</small></label>
+          </div>
+          <div class="grp">
+            <p class="sec">Lokasi dan waktu</p>
+            <div class="row">
+              <label class="field">Kampus<select name="campus" required></select></label>
+              <label class="field">Gedung atau area<select name="building" required></select></label>
+            </div>
+            <label class="field">Detail lokasi (opsional)<input name="area_name" placeholder="Lantai 2, dekat tangga" /></label>
+            <div class="row">
+              <label class="field">Tanggal ditemukan<input name="event_date" type="date" required /></label>
+              <label class="field">Perkiraan waktu (kalau tahu)<input name="event_time" type="time" /></label>
+            </div>
+          </div>
+          <div class="grp">
+            <p class="sec">Penanganan barang</p>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="st" value="simpan" checked /> Masih saya simpan</label>
+              <label class="choice"><input type="radio" name="st" value="titip" /> Sudah dititipkan ke pihak kampus</label>
+            </div>
+            <label class="field hide" id="titip">Tempat penitipan<select name="custody_place"></select><small>Daftar ini hanya berisi pihak kampus yang memang aktif menerima titipan.</small></label>
+          </div>
+          <div class="grp">
+            <p class="sec">Kontak privat</p>
+            <label class="field">Nama panggilan (opsional)<input name="cname" maxlength="60" autocomplete="nickname" /></label>
+            <div class="row">
+              <label class="field">Cara dihubungi<select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
+              <label class="field">Nomor atau email<input name="value" required autocomplete="off" /></label>
+            </div>
+            <p class="notice"><i class="fa-solid fa-lock"></i><span>Kontak hanya bisa dilihat admin dan tidak tampil di halaman publik.</span></p>
+          </div>
+          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> Saya setuju kontak saya dipakai untuk tindak lanjut laporan ini. <a class="link" href="privasi.html" target="_blank" rel="noopener">Kebijakan privasi</a></label></div>
+          <div class="acts"><a class="btn" href="lapor.html">Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim laporan</button></div>
+        </form>
+        <aside class="card tips">
+          <h2>Sebelum melapor</h2>
+          <ul>
+            <li><i class="fa-solid fa-shield-halved"></i>Jangan tulis semua ciri. Sisakan satu atau dua untuk bukti klaim.</li>
+            <li><i class="fa-solid fa-eye-slash"></i>Hindari foto yang memperlihatkan nama atau nomor.</li>
+            <li><i class="fa-solid fa-building"></i>Kalau dititipkan, pilih tempat yang memang aktif menerima titipan.</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>

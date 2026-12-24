@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beranda | FindIt Gunadarma</title>
+  <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <link rel="icon" type="image/png" href="asset/favicon.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="css/site.css" />
+</head>
+
+<body data-nav="home" data-page="home">
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-in">
+        <div>
+          <small>FindIt Gunadarma</small>
+          <h1>Merasa kehilangan barang atau menemukan barang di lingkungan kampus?</h1>
+          <p>Cari laporan barang yang ditemukan, laporkan kehilangan, atau umumkan temuanmu. Semua informasi ada di satu
+            tempat, dan pemilik tetap harus membuktikan kepemilikan sebelum barang diserahkan.</p>
+          <form class="hero-search" action="cari.html" role="search">
+            <label class="sr" for="hq">Cari barang</label>
+            <input id="hq" name="q" placeholder="Mis. dompet, charger, kunci motor" autocomplete="off" />
+            <button class="btn p" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari barang</button>
+          </form>
+          <div class="chips" id="chips" aria-label="Kategori populer"></div>
+          <div class="hero-actions"><span>Punya temuan atau kehilangan?</span><a class="btn accent sm"
+              href="lapor.html"><i class="fa-solid fa-plus-circle"></i> Buat laporan baru</a></div>
+        </div>
+        <div class="hero-photo">
+          <img src="asset/hero-kampus.png" alt="Gedung kampus Gunadarma" fetchpriority="high" />
+          <div class="hang-tag" id="tag" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap" style="padding-top: 0; padding-bottom: 0;">
+      <section class="stats" aria-label="Ringkasan laporan">
+        <div><b id="s-hilang">0</b><span>Laporan kehilangan</span></div>
+        <div><b id="s-temu">0</b><span>Barang ditemukan</span></div>
+        <div><b id="s-selesai">0</b><span>Sudah diserahkan ke pemilik</span></div>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Baru ditemukan</h2><a class="link" href="cari.html">Lihat semua barang <i class="fa-solid fa-arrow-right"
+            style="font-size: 0.85em"></i></a>
+      </div>
+      <div class="grid" id="latest">
+        <div class="skel"></div>
+        <div class="skel"></div>
+        <div class="skel"></div>
+        <div class="skel"></div>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding-top: 0">
+      <div class="steps">
+        <div class="card">
+          <h3>Cara melaporkan barang</h3>
+          <ol>
+            <li>Pilih jenis laporan di halaman Laporkan Barang.</li>
+            <li>Isi detail barang, lokasi, tanggal, dan kontak privat.</li>
+            <li>Kirim laporan, lalu simpan ID laporan dan kode pengelolaan.</li>
+            <li>Admin memeriksa laporan sebelum tampil di publik.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Cara mengklaim barang</h3>
+          <ol>
+            <li>Cari barangmu di halaman Cari Barang.</li>
+            <li>Buka detailnya, lalu pilih Saya Merasa Ini Barang Saya.</li>
+            <li>Isi ciri khusus yang hanya diketahui pemilik asli.</li>
+            <li>Tunggu pemeriksaan, lalu serahkan barang dengan kode serah terima.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="principles">
+        <div><b>Bukan tempat penyimpanan</b>Barang tetap dipegang penemu atau pihak kampus yang disepakati. Website
+          hanya mencatat informasinya.</div>
+        <div><b>ID laporan bukan bukti</b>Siapa pun bisa melihat ID. Kepemilikan dibuktikan lewat ciri yang tidak
+          ditampilkan publik.</div>
+        <div><b>Data pribadi terlindungi</b>NPM, nomor telepon, dan email tidak pernah tampil di halaman publik.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+
+</html>

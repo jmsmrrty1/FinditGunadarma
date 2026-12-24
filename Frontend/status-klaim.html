@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Status Klaim | FindIt Gunadarma</title>
+    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="icon" type="image/png" href="asset/favicon.png" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body data-nav="cari" data-page="statusKlaim">
+
+    <main class="wrap narrow" id="main">
+      <h1 class="page-title">Status klaim</h1>
+      <p class="sub">Masukkan ID klaim dan kode cek yang kamu terima setelah mengirim klaim.</p>
+      <form class="card form" id="f" novalidate>
+        <div class="row">
+          <label class="field">ID klaim<input name="id" required placeholder="CLM-26001" autocomplete="off" /></label>
+          <label class="field" id="code">Kode cek<input name="code" required placeholder="XXXX-XXXX" autocomplete="off" /></label>
+        </div>
+        <div class="acts"><button class="btn p" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cek status</button></div>
+      </form>
+      <div id="out" aria-live="polite"></div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/site.js"></script>
+    <script src="js/pages.js"></script>
+  </body>
+</html>
