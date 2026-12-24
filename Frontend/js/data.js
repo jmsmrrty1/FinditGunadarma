@@ -101,7 +101,9 @@
           : json?.message) ||
         json?.error ||
         `Permintaan gagal (${res.status})`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
     }
 
     return json;
@@ -251,20 +253,16 @@
     },
 
     async stats() {
-      try {
-        const list = await fetchAllReports();
-        return {
-          hilang: list.filter(
-            (r) => r.type === "hilang" && VIEWABLE.includes(r.status)
-          ).length,
-          temu: list.filter(
-            (r) => r.type === "temu" && VIEWABLE.includes(r.status)
-          ).length,
-          selesai: list.filter((r) => r.status === S.DONE).length,
-        };
-      } catch {
-        return { hilang: 0, temu: 0, selesai: 0 };
-      }
+      const list = await fetchAllReports();
+      return {
+        hilang: list.filter(
+          (r) => r.type === "hilang" && VIEWABLE.includes(r.status)
+        ).length,
+        temu: list.filter(
+          (r) => r.type === "temu" && VIEWABLE.includes(r.status)
+        ).length,
+        selesai: list.filter((r) => r.status === S.DONE).length,
+      };
     },
 
     async publicReports(q = {}) {
@@ -296,8 +294,9 @@
         const r = mapReport(res?.data);
         if (!r || !VIEWABLE.includes(r.status)) return null;
         return r;
-      } catch {
-        return null;
+      } catch (err) {
+        if (err?.status === 404 || err?.status === 400) return null;
+        throw err;
       }
     },
 

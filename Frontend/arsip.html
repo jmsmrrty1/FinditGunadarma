@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Arsip Barang Belum Diklaim | FindIt Gunadarma</title>
-    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <meta name="description" content="Arsip laporan barang yang sudah selesai atau melewati masa aktif di FindIt Gunadarma." />
+    <link rel="canonical" href="https://findit-gunadarma.vercel.app/arsip" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FindIt Gunadarma" />
+    <meta property="og:title" content="Arsip Laporan | FindIt Gunadarma" />
+    <meta property="og:description" content="Arsip laporan barang di FindIt Gunadarma." />
+    <meta property="og:url" content="https://findit-gunadarma.vercel.app/arsip" />
+    <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,21 +20,26 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224d" />
   </head>
-  <body data-nav="cari" data-page="arsip">
+  <body data-nav="" data-page="arsip">
 
     <main class="wrap" id="main">
       <h1 class="page-title">Arsip barang belum diklaim</h1>
       <p class="sub">Laporan temuan yang sudah lama aktif dipindahkan ke sini agar daftar utama tetap relevan.</p>
       <p class="notice" style="margin-bottom: 20px"><i class="fa-solid fa-circle-info"></i><span>Masuk arsip bukan berarti barang tidak punya pemilik. Admin bisa mengaktifkan kembali laporan jika ada informasi baru. Nasib fisik barang mengikuti aturan kampus atau kesepakatan dengan pihak yang menyimpannya.</span></p>
       <input id="q" type="search" placeholder="Cari di arsip" aria-label="Cari di arsip" style="max-width: 420px" />
-      <p class="muted" id="jml" style="margin: 16px 0 12px" aria-live="polite"></p>
-      <div class="grid" id="list"></div>
+      <p class="muted" id="jml" style="margin: 16px 0 12px" aria-live="polite">Memuat arsip...</p>
+      <div class="grid" id="list" aria-busy="true">
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+      </div>
     </main>
 
-    <script src="/js/data.js?v=20261224c"></script>
-    <script src="/js/site.js?v=20261224c"></script>
-    <script src="/js/pages.js?v=20261224c"></script>
+    <script src="/js/data.js?v=20261224d"></script>
+    <script src="/js/site.js?v=20261224d"></script>
+    <script src="/js/pages.js?v=20261224d"></script>
   </body>
 </html>

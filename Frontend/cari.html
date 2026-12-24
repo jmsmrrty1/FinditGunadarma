@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Cari Barang | FindIt Gunadarma</title>
-    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <meta name="description" content="Cari laporan barang hilang dan barang ditemukan di Kampus D, E, dan G Universitas Gunadarma." />
+    <link rel="canonical" href="https://findit-gunadarma.vercel.app/cari" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FindIt Gunadarma" />
+    <meta property="og:title" content="Cari Barang | FindIt Gunadarma" />
+    <meta property="og:description" content="Cari laporan barang hilang dan barang ditemukan di Kampus D, E, dan G Universitas Gunadarma." />
+    <meta property="og:url" content="https://findit-gunadarma.vercel.app/cari" />
+    <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,7 +20,7 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224d" />
   </head>
   <body data-nav="cari" data-page="cari">
 
@@ -34,25 +42,30 @@
       <div class="card filter" id="panel">
         <label>Kategori<select id="fk"></select></label>
         <label>Kampus<select id="fc"></select></label>
-        <label>Gedung atau area<select id="fb"></select></label>
+        <label>Gedung<select id="fb" disabled><option value="">Pilih kampus dulu</option></select><small class="field-hint" id="fbHint">Pilih kampus dulu</small></label>
         <label>Dari tanggal<input id="fd" type="date" /></label>
         <label>Sampai tanggal<input id="ft" type="date" /></label>
       </div>
       <div class="active-filters" id="af"></div>
 
       <div class="result-bar">
-        <p class="muted" id="jml" aria-live="polite"></p>
+        <p class="muted" id="jml" aria-live="polite">Memuat laporan...</p>
         <label class="sr" for="srt">Urutkan</label>
         <select id="srt"><option value="new">Terbaru</option><option value="old">Terlama</option></select>
       </div>
-      <div class="grid" id="list"></div>
+      <div class="grid" id="list" aria-busy="true">
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+        <div class="skel" aria-hidden="true"></div>
+      </div>
       <div class="more"><button class="btn hide" id="more" type="button">Tampilkan lebih banyak</button></div>
 
-      <p class="note" style="margin-top: 28px">Barangmu belum ada? <a class="link" href="lapor-hilang.html">Laporkan kehilangan</a> atau lihat <a class="link" href="arsip.html">arsip barang yang belum diklaim</a>.</p>
+      <p class="note" style="margin-top: 28px">Barangmu belum ada? <a class="link" href="/lapor-hilang">Laporkan kehilangan</a> atau lihat <a class="link" href="/arsip">arsip barang yang belum diklaim</a>.</p>
     </main>
 
-    <script src="/js/data.js?v=20261224c"></script>
-    <script src="/js/site.js?v=20261224c"></script>
-    <script src="/js/pages.js?v=20261224c"></script>
+    <script src="/js/data.js?v=20261224d"></script>
+    <script src="/js/site.js?v=20261224d"></script>
+    <script src="/js/pages.js?v=20261224d"></script>
   </body>
 </html>

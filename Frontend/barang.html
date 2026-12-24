@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Detail Barang | FindIt Gunadarma</title>
-    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <meta name="description" content="Detail laporan barang hilang atau temuan di Universitas Gunadarma." />
+    <link rel="canonical" href="https://findit-gunadarma.vercel.app/barang" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FindIt Gunadarma" />
+    <meta property="og:title" content="Detail Barang | FindIt Gunadarma" />
+    <meta property="og:description" content="Detail laporan barang hilang atau temuan di Universitas Gunadarma." />
+    <meta property="og:url" content="https://findit-gunadarma.vercel.app/barang" />
+    <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,19 +20,33 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224d" />
   </head>
   <body data-nav="cari" data-page="barang">
 
     <main class="wrap" id="main">
-      <a class="back-link" href="cari.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke hasil</a>
-      <div class="detail-wrap" id="ada">
+      <a class="back-link" href="/cari"><i class="fa-solid fa-arrow-left"></i> Kembali ke Cari Barang</a>
+
+      <div id="loading" class="detail-wrap" aria-busy="true" aria-live="polite">
+        <div class="skel" style="aspect-ratio:4/3;height:auto;min-height:240px"></div>
+        <div class="card dcard">
+          <div class="skel" style="height:24px;width:40%;margin-bottom:14px"></div>
+          <div class="skel" style="height:32px;width:75%;margin-bottom:18px"></div>
+          <div class="skel" style="height:140px;width:100%"></div>
+          <p class="note" style="margin-top:12px">Memuat detail barang...</p>
+        </div>
+      </div>
+
+      <div class="hide" id="errBox"></div>
+
+      <div class="detail-wrap hide" id="ada">
         <div class="dimg" id="dIc"></div>
         <div class="card dcard">
           <div id="dTop"></div>
           <h1 id="dNama"></h1>
           <ul class="meta" id="dMeta"></ul>
-          <p class="desk" id="dDesk"></p>
+          <h2 style="font-size:1rem;margin:18px 0 6px;color:var(--ink)">Deskripsi</h2>
+          <p class="desk" style="margin-top:0" id="dDesk"></p>
           <p class="notice" id="dNote"></p>
           <div id="dAct"></div>
         </div>
@@ -35,14 +57,19 @@
         <div class="match-list" id="sugList"></div>
       </section>
       <div class="card done hide" id="tidak">
+        <i class="fa-solid fa-compass big" style="color:var(--primary)" aria-hidden="true"></i>
         <h1>Laporan tidak ditemukan</h1>
-        <p class="note">Mungkin laporannya belum disetujui admin, sudah ditarik, atau ID-nya salah.</p>
-        <div class="next"><a class="btn p" href="cari.html">Kembali ke Cari Barang</a></div>
+        <p class="note">Mungkin laporannya belum disetujui admin, sudah ditarik, atau ID laporan tidak valid.</p>
+        <div class="next" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+          <a class="btn p" href="/cari">Kembali ke Cari Barang</a>
+          <a class="btn" href="/">Ke Beranda</a>
+          <a class="btn accent" href="/lapor">Laporkan Barang</a>
+        </div>
       </div>
     </main>
 
-    <script src="/js/data.js?v=20261224c"></script>
-    <script src="/js/site.js?v=20261224c"></script>
-    <script src="/js/pages.js?v=20261224c"></script>
+    <script src="/js/data.js?v=20261224d"></script>
+    <script src="/js/site.js?v=20261224d"></script>
+    <script src="/js/pages.js?v=20261224d"></script>
   </body>
 </html>

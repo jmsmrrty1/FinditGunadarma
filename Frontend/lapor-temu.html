@@ -3,8 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Lapor Penemuan | FindIt Gunadarma</title>
-    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <title>Laporkan Temuan | FindIt Gunadarma</title>
+    <meta name="description" content="Form pelaporan barang ditemukan di Kampus D, E, dan G Universitas Gunadarma." />
+    <link rel="canonical" href="https://findit-gunadarma.vercel.app/lapor-temu" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FindIt Gunadarma" />
+    <meta property="og:title" content="Laporkan Temuan | FindIt Gunadarma" />
+    <meta property="og:description" content="Laporkan barang yang ditemukan di Kampus D, E, dan G Universitas Gunadarma." />
+    <meta property="og:url" content="https://findit-gunadarma.vercel.app/lapor-temu" />
+    <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,33 +20,35 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224d" />
   </head>
   <body data-nav="lapor" data-page="lapor" data-type="temu">
 
     <main class="wrap" id="main">
-      <a class="back-link" href="lapor.html"><i class="fa-solid fa-arrow-left"></i> Kembali</a>
+      <a class="back-link" href="/lapor"><i class="fa-solid fa-arrow-left"></i> Kembali</a>
       <div class="lapor-grid">
         <form class="card form" id="f" novalidate>
-          <h1>Lapor penemuan</h1>
+          <h1>Laporkan temuan</h1>
+          <p class="note" style="margin:0">Kolom bertanda <span class="req">*</span> wajib diisi. Layanan saat ini mencakup Kampus D, E, dan G.</p>
+          <div class="hide" id="metaErr"></div>
           <div class="grp">
             <p class="sec">Tentang barang</p>
-            <label class="field">Nama atau jenis barang<input name="item_name" required placeholder="Dompet hitam" /></label>
+            <label class="field"><span>Nama atau jenis barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="item_name" required placeholder="Dompet hitam" /></label>
             <div class="row">
-              <label class="field">Kategori<select name="category" required></select></label>
-              <label class="field">Foto barang (opsional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>Hindari foto yang menampilkan data pribadi. Maksimal 3 MB.</small></label>
+              <label class="field"><span>Kategori <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="category" required><option value="">Pilih kategori</option></select></label>
+              <label class="field">Foto barang (opsional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maks. 3 MB. Dilarang menampilkan NPM, nomor seri, atau dokumen pribadi.</small></label>
             </div>
-            <label class="field">Deskripsi publik<textarea name="description_public" rows="3" required minlength="10" placeholder="Secukupnya saja"></textarea><small>Sisakan ciri khusus untuk bukti saat klaim. Jangan menulis nomor telepon atau NPM.</small></label>
+            <label class="field"><span>Deskripsi publik <span class="req">*</span><span class="sr"> wajib diisi</span></span><textarea name="description_public" rows="3" required minlength="10" placeholder="Secukupnya saja"></textarea><small>Sisakan ciri khusus untuk bukti saat klaim. Jangan menulis nomor telepon atau NPM.</small></label>
           </div>
           <div class="grp">
             <p class="sec">Lokasi dan waktu</p>
             <div class="row">
-              <label class="field">Kampus<select name="campus" required></select></label>
-              <label class="field">Gedung atau area<select name="building" required></select></label>
+              <label class="field"><span>Kampus <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="campus" required><option value="">Pilih kampus</option></select></label>
+              <label class="field"><span>Gedung <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="building" required disabled><option value="">Pilih kampus dulu</option></select><small class="field-hint" id="fbHint">Pilih kampus dulu</small></label>
             </div>
             <label class="field">Detail lokasi (opsional)<input name="area_name" placeholder="Lantai 2, dekat tangga" /></label>
             <div class="row">
-              <label class="field">Tanggal ditemukan<input name="event_date" type="date" required /></label>
+              <label class="field"><span>Tanggal ditemukan <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="event_date" type="date" required /></label>
               <label class="field">Perkiraan waktu (kalau tahu)<input name="event_time" type="time" /></label>
             </div>
           </div>
@@ -48,19 +58,19 @@
               <label class="choice"><input type="radio" name="st" value="simpan" checked /> Masih saya simpan</label>
               <label class="choice"><input type="radio" name="st" value="titip" /> Sudah dititipkan ke pihak kampus</label>
             </div>
-            <label class="field hide" id="titip">Tempat penitipan<select name="custody_place"></select><small>Daftar ini hanya berisi pihak kampus yang memang aktif menerima titipan.</small></label>
+            <label class="field hide" id="titip"><span>Tempat penitipan <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="custody_place"><option value="">Pilih tempat penitipan</option></select><small>Daftar ini hanya berisi pihak kampus yang memang aktif menerima titipan.</small></label>
           </div>
           <div class="grp">
             <p class="sec">Kontak privat</p>
             <label class="field">Nama panggilan (opsional)<input name="cname" maxlength="60" autocomplete="nickname" /></label>
             <div class="row">
-              <label class="field">Cara dihubungi<select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
-              <label class="field">Nomor atau email<input name="value" required autocomplete="off" /></label>
+              <label class="field"><span>Cara dihubungi <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
+              <label class="field"><span><span data-contact-label>Nomor WhatsApp</span> <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="value" required inputmode="tel" placeholder="0812xxxxxxxx" autocomplete="off" /></label>
             </div>
             <p class="notice"><i class="fa-solid fa-lock"></i><span>Kontak hanya bisa dilihat admin dan tidak tampil di halaman publik.</span></p>
           </div>
-          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> Saya setuju kontak saya dipakai untuk tindak lanjut laporan ini. <a class="link" href="privasi.html" target="_blank" rel="noopener">Kebijakan privasi</a></label></div>
-          <div class="acts"><a class="btn" href="lapor.html">Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim laporan</button></div>
+          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> <span>Saya setuju kontak saya dipakai untuk tindak lanjut laporan ini. <span class="req">*</span><span class="sr"> wajib dicentang</span> <a class="link" href="/privasi" target="_blank" rel="noopener">Kebijakan privasi</a></span></label></div>
+          <div class="acts"><a class="btn" href="/lapor">Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim laporan</button></div>
         </form>
         <aside class="card tips">
           <h2>Sebelum melapor</h2>
@@ -73,8 +83,8 @@
       </div>
     </main>
 
-    <script src="/js/data.js?v=20261224c"></script>
-    <script src="/js/site.js?v=20261224c"></script>
-    <script src="/js/pages.js?v=20261224c"></script>
+    <script src="/js/data.js?v=20261224d"></script>
+    <script src="/js/site.js?v=20261224d"></script>
+    <script src="/js/pages.js?v=20261224d"></script>
   </body>
 </html>

@@ -5,7 +5,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Beranda | FindIt Gunadarma</title>
-  <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+  <meta name="description" content="Platform pelaporan barang hilang dan ditemukan mahasiswa Universitas Gunadarma Kampus D, E, dan G." />
+  <link rel="canonical" href="https://findit-gunadarma.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FindIt Gunadarma" />
+  <meta property="og:title" content="FindIt Gunadarma | Barang Hilang & Ditemukan Kampus" />
+  <meta property="og:description" content="Cari barang hilang atau laporkan barang temuan di Kampus D, E, dan G Universitas Gunadarma." />
+  <meta property="og:url" content="https://findit-gunadarma.vercel.app/" />
+  <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,7 +23,7 @@
 
   <link rel="icon" type="image/png" href="/asset/favicon.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+  <link rel="stylesheet" href="/css/site.css?v=20261224d" />
 </head>
 
 <body data-nav="home" data-page="home">
@@ -26,35 +34,40 @@
         <div>
           <small>FindIt Gunadarma</small>
           <h1>Merasa kehilangan barang atau menemukan barang di lingkungan kampus?</h1>
-          <p>Cari laporan barang yang ditemukan, laporkan kehilangan, atau umumkan temuanmu. Semua informasi ada di satu
+          <div class="hero-scope"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Saat ini melayani Kampus D, E, dan G</div>
+          <p>Cari laporan barang yang ditemukan, laporkan kehilangan, atau laporkan temuanmu. Semua informasi ada di satu
             tempat, dan pemilik tetap harus membuktikan kepemilikan sebelum barang diserahkan.</p>
-          <form class="hero-search" action="cari.html" role="search">
+          <form class="hero-search" action="/cari" role="search">
             <label class="sr" for="hq">Cari barang</label>
-            <input id="hq" name="q" placeholder="Mis. dompet, charger, kunci motor" autocomplete="off" />
-            <button class="btn p" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari barang</button>
+            <input id="hq" name="q" placeholder="Mis. dompet, charger, kunci" autocomplete="off" />
+            <button class="btn p" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
           </form>
           <div class="chips" id="chips" aria-label="Kategori populer"></div>
           <div class="hero-actions"><span>Punya temuan atau kehilangan?</span><a class="btn accent sm"
-              href="lapor.html"><i class="fa-solid fa-plus-circle"></i> Buat laporan baru</a></div>
+              href="/lapor"><i class="fa-solid fa-plus-circle"></i> Laporkan Barang</a></div>
         </div>
         <div class="hero-photo">
-          <img src="asset/hero-kampus.png" alt="Gedung kampus Gunadarma" fetchpriority="high" />
-          <div class="hang-tag" id="tag" aria-live="polite"></div>
+          <img src="/asset/hero-kampus.png" alt="Gedung kampus Gunadarma" fetchpriority="high" />
+          <div class="hang-tag hide" id="tag" aria-live="polite"></div>
         </div>
       </div>
     </section>
 
     <div class="wrap" style="padding-top: 0; padding-bottom: 0;">
-      <section class="stats" aria-label="Ringkasan laporan">
-        <div><b id="s-hilang">0</b><span>Laporan kehilangan</span></div>
-        <div><b id="s-temu">0</b><span>Barang ditemukan</span></div>
-        <div><b id="s-selesai">0</b><span>Sudah diserahkan ke pemilik</span></div>
+      <section class="stats" aria-label="Ringkasan laporan" aria-busy="true">
+        <div><b id="s-hilang"><span class="stat-skel" aria-hidden="true"></span></b><span>Laporan kehilangan</span></div>
+        <div><b id="s-temu"><span class="stat-skel" aria-hidden="true"></span></b><span>Barang ditemukan</span></div>
+        <div><b id="s-selesai"><span class="stat-skel" aria-hidden="true"></span></b><span>Sudah diserahkan ke pemilik</span></div>
       </section>
     </div>
 
     <div class="wrap">
       <div class="sec-head">
-        <h2>Baru ditemukan</h2><a class="link" href="cari.html">Lihat semua barang <i class="fa-solid fa-arrow-right"
+        <div>
+          <h2>Baru ditemukan</h2>
+          <p class="muted" id="homeStatus" aria-live="polite">Memuat laporan...</p>
+        </div>
+        <a class="link" href="/cari">Lihat semua barang <i class="fa-solid fa-arrow-right"
             style="font-size: 0.85em"></i></a>
       </div>
       <div class="grid" id="latest">
@@ -80,9 +93,9 @@
           <h3>Cara mengklaim barang</h3>
           <ol>
             <li>Cari barangmu di halaman Cari Barang.</li>
-            <li>Buka detailnya, lalu pilih Saya Merasa Ini Barang Saya.</li>
+            <li>Buka detailnya, lalu pilih Ajukan klaim.</li>
             <li>Isi ciri khusus yang hanya diketahui pemilik asli.</li>
-            <li>Tunggu pemeriksaan, lalu serahkan barang dengan kode serah terima.</li>
+            <li>Tunggu pemeriksaan admin, lalu koordinasikan serah terima.</li>
           </ol>
         </div>
       </div>
@@ -96,9 +109,9 @@
     </div>
   </main>
 
-  <script src="/js/data.js?v=20261224c"></script>
-  <script src="/js/site.js?v=20261224c"></script>
-  <script src="/js/pages.js?v=20261224c"></script>
+  <script src="/js/data.js?v=20261224d"></script>
+  <script src="/js/site.js?v=20261224d"></script>
+  <script src="/js/pages.js?v=20261224d"></script>
 </body>
 
 </html>

@@ -48,7 +48,21 @@
     Kunci: "fa-key", "Botol minum": "fa-bottle-water", Lainnya: "fa-box-open",
   };
   const catIcon = (c) => `<i class="fa-solid ${ICONS[c] || "fa-box-open"}" aria-hidden="true"></i>`;
-  const place = (r) => `${r.campus} · ${r.building}${r.area_name ? ", " + r.area_name : ""}`;
+  const place = (r) => {
+    const campus = String(r.campus || "").trim();
+    const building = String(r.building || "").trim();
+    const area = String(r.area_name || "").trim();
+    const parts = [];
+    if (campus) parts.push(campus);
+    if (building && building.toLowerCase() !== campus.toLowerCase()) parts.push(building);
+    const isGenericArea =
+      !area ||
+      area.toLowerCase() === "area umum" ||
+      area.toLowerCase() === building.toLowerCase() ||
+      area.toLowerCase() === ("area " + building).toLowerCase();
+    if (!isGenericArea) parts.push(area);
+    return parts.join(" · ") || "-";
+  };
 
   /* ---------- toast ---------- */
   function toast(msg, kind = "ok") {
@@ -96,13 +110,21 @@
     }
     sel.innerHTML = html;
   }
-  function bindLocation(campusSel, buildSel, locations, { allLabel } = {}) {
+  function bindLocation(campusSel, buildSel, locations, { allLabel, hintEl } = {}) {
     const campuses = [...new Set(locations.map((l) => l.campus))];
     fillSelect(campusSel, campuses, allLabel ? "Semua kampus" : "Pilih kampus");
     const upd = () => {
+      const hasCampus = Boolean(campusSel.value);
       const b = locations.filter((l) => l.campus === campusSel.value).map((l) => l.building);
-      fillLocationBuildings(buildSel, b, allLabel ? "Semua gedung/area" : "Pilih gedung atau area");
-      buildSel.disabled = !campusSel.value;
+      fillLocationBuildings(
+        buildSel,
+        b,
+        hasCampus
+          ? (allLabel ? "Semua gedung" : "Pilih gedung atau area")
+          : "Pilih kampus dulu"
+      );
+      buildSel.disabled = !hasCampus;
+      if (hintEl) hintEl.classList.toggle("hide", hasCampus);
     };
     campusSel.addEventListener("change", upd);
     upd();
@@ -203,18 +225,51 @@
   }
   function bindPhoto(input) {
     const state = { data: "" };
+    const field = input.closest(".field");
+    input.classList.add("sr");
+
+    const wrap = document.createElement("div");
+    wrap.className = "file-ui";
+    const pickBtn = document.createElement("button");
+    pickBtn.type = "button";
+    pickBtn.className = "btn sm";
+    pickBtn.innerHTML = '<i class="fa-solid fa-image" aria-hidden="true"></i> Pilih foto';
+    const nameEl = document.createElement("span");
+    nameEl.className = "file-name";
+    nameEl.textContent = "Belum ada foto dipilih";
+    wrap.append(pickBtn, nameEl);
+    input.after(wrap);
+
+    pickBtn.onclick = () => input.click();
+
     const box = document.createElement("div");
-    input.closest(".field").append(box);
+    field.append(box);
     input.addEventListener("change", async () => {
-      box.innerHTML = ""; state.data = "";
+      box.innerHTML = "";
+      state.data = "";
       setErr(input, "");
+      const file = input.files?.[0];
+      if (!file) {
+        nameEl.textContent = "Belum ada foto dipilih";
+        return;
+      }
       try {
-        state.data = await readPhoto(input.files[0]);
+        state.data = await readPhoto(file);
         if (state.data) {
-          box.innerHTML = `<div class="photo-prev"><img src="${state.data}" alt="Pratinjau foto"><button type="button" aria-label="Hapus foto">&times;</button></div>`;
-          $("button", box).onclick = () => { input.value = ""; box.innerHTML = ""; state.data = ""; };
+          nameEl.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          box.innerHTML = `<div class="photo-prev"><img src="${state.data}" alt="Pratinjau foto barang"><button type="button" aria-label="Hapus foto">&times;</button></div>`;
+          $("button", box).onclick = () => {
+            input.value = "";
+            box.innerHTML = "";
+            state.data = "";
+            nameEl.textContent = "Belum ada foto dipilih";
+          };
         }
-      } catch (e) { input.value = ""; setErr(input, e.message); }
+      } catch (e) {
+        input.value = "";
+        nameEl.textContent = "Belum ada foto dipilih";
+        setErr(input, e.message);
+      }
     });
     return state;
   }
@@ -299,14 +354,14 @@
     f.className = "site-footer";
     f.innerHTML = `<div class="footer-in"><div class="footer-top">
       <div class="footer-brand"><h3>FindIt Gunadarma</h3><p>Satu tempat untuk mencari barang yang hilang, melaporkan barang yang ditemukan, dan mengajukan klaim dengan aman. Website ini hanya media informasi, bukan tempat penyimpanan barang.</p></div>
-      <div class="footer-col"><h4>Halaman</h4><a href="/">Beranda</a><a href="/cari">Cari Barang</a><a href="/lapor">Laporkan Barang</a><a href="/arsip">Arsip Barang Belum Diklaim</a></div>
-      <div class="footer-col"><h4>Laporan &amp; Privasi</h4><a href="/kelola">Kelola Laporan</a><a href="/privasi">Kebijakan Privasi</a><a href="/admin/login">Masuk Admin</a></div>
-      <div class="footer-col"><h4>Kontak</h4><a href="https://wa.me/62859106743454" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer">Instagram</a><span>Jl. Akses UI, Kelapa Dua, Cimanggis, Depok</span></div>
-    </div><div class="footer-bottom"><p>&copy; 2026 FindIt Gunadarma. Semua hak dilindungi.</p>
-      <div class="footer-socials"><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a><a href="mailto:findit@gunadarma.ac.id" aria-label="Email"><i class="fa-regular fa-envelope"></i></a></div></div></div>`;
+      <div class="footer-col"><h4>Halaman</h4><a href="/">Beranda</a><a href="/cari">Cari Barang</a><a href="/lapor">Laporkan Barang</a><a href="/arsip">Arsip Barang</a></div>
+      <div class="footer-col"><h4>Bantuan &amp; Kebijakan</h4><a href="/kelola">Kelola Laporan</a><a href="/tentang">Tentang &amp; Cakupan</a><a href="/privasi">Kebijakan Privasi</a><a href="/admin/login">Masuk Admin</a></div>
+      <div class="footer-col"><h4>Kontak Pengelola</h4><a href="https://wa.me/6282288924090" target="_blank" rel="noopener noreferrer">WhatsApp Pengelola</a><a href="mailto:findit@gunadarma.ac.id">findit@gunadarma.ac.id</a><span>Kampus D, E &amp; G · Universitas Gunadarma</span></div>
+    </div><div class="footer-bottom"><p>&copy; 2026 FindIt Gunadarma. Media informasi barang hilang &amp; ditemukan.</p>
+      <div class="footer-socials"><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer" aria-label="Instagram FindIt Gunadarma"><i class="fa-brands fa-instagram"></i></a><a href="mailto:findit@gunadarma.ac.id" aria-label="Email pengelola"><i class="fa-regular fa-envelope"></i></a></div></div></div>`;
     document.body.append(f);
   }
-  if (document.body.dataset.nav) layout();
+  if ("nav" in document.body.dataset) layout();
 
   window.FI = { $, $$, esc, fmtDate, fmtShort, fmtDateTime, rel, today, debounce, badge, typePill, catIcon, place, toast, copy, fillSelect, bindLocation, checkForm, liveClear, setErr, counter, validContact, sensitive, watchSensitive, readPhoto, bindPhoto, safePhoto, spamGuard, markSent, busy };
 })();

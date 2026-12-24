@@ -5,7 +5,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Tentang | FindIt Gunadarma</title>
-  <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+  <meta name="description" content="Tentang FindIt Gunadarma, cakupan Kampus D, E, dan G, alur pelaporan, dan FAQ." />
+  <link rel="canonical" href="https://findit-gunadarma.vercel.app/tentang" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FindIt Gunadarma" />
+  <meta property="og:title" content="Tentang & Bantuan | FindIt Gunadarma" />
+  <meta property="og:description" content="Informasi layanan FindIt Gunadarma untuk Kampus D, E, dan G Universitas Gunadarma." />
+  <meta property="og:url" content="https://findit-gunadarma.vercel.app/tentang" />
+  <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,7 +23,7 @@
 
   <link rel="icon" type="image/png" href="/asset/favicon.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+  <link rel="stylesheet" href="/css/site.css?v=20261224d" />
 </head>
 
 <body data-nav="tentang" data-page="tentang">
@@ -25,38 +33,40 @@
     <p class="sub">Informasi barang hilang dan ditemukan biasanya tersebar di chat pribadi, grup WhatsApp, dan media
       sosial. FindIt mengumpulkannya di satu website supaya mudah dicari dan ditindaklanjuti.</p>
 
+    <h2>Cakupan layanan</h2>
+    <ul>
+      <li>Saat ini FindIt Gunadarma hanya melayani wilayah <b>Kampus D</b>, <b>Kampus E</b>, dan <b>Kampus G</b> Universitas Gunadarma.</li>
+      <li>Jika kamu menemukan atau kehilangan barang di luar kampus tersebut, silakan laporkan ke unit keamanan atau pusat informasi kampus setempat.<!-- TODO(owner): perbarui daftar kampus bila cakupan layanan diperluas --></li>
+    </ul>
+
     <h2>Cara kerja</h2>
     <ul>
       <li>Siapa pun bisa mencari dan melihat laporan tanpa login.</li>
       <li>Laporan baru diperiksa admin sebelum tampil di publik.</li>
-      <li>Pemilik mengajukan klaim lewat formulir privat dan membuktikan kepemilikan.</li>
-      <li>Serah terima dilakukan langsung antara penemu dan pemilik, lalu dikonfirmasi dengan kode serah terima.</li>
+      <li>Pemilik mengajukan klaim lewat formulir privat dengan menyebutkan bukti pembeda.</li>
+      <li>Admin memverifikasi klaim dan menghubungi pengklaim serta penemu untuk proses serah terima.</li>
     </ul>
 
     <h2>Yang perlu diketahui</h2>
     <ul>
       <li>Website ini bukan tempat penyimpanan barang. Barang dipegang penemu atau pihak kampus yang disepakati.</li>
       <li>ID laporan bukan bukti kepemilikan. Kepemilikan dibuktikan lewat ciri yang tidak ditampilkan publik.</li>
-      <li>Laporan penemuan yang lama aktif dipindahkan ke arsip. Itu tidak berarti barang tidak punya pemilik.</li>
-      <li>Data pribadi tidak ditampilkan di halaman publik. Lihat <a class="link" href="privasi.html">kebijakan
-          privasi</a>.</li>
+      <li>Laporan penemuan yang lama aktif dipindahkan ke <a class="link" href="/arsip">arsip</a>. Itu tidak berarti barang tidak punya pemilik.</li>
+      <li>Data pribadi tidak ditampilkan di halaman publik. Lihat <a class="link" href="/privasi">kebijakan privasi</a>.</li>
     </ul>
 
     <h2>FAQ</h2>
     <details class="faq">
       <summary>Apakah saya perlu membuat akun?</summary>
-      <p>Tidak. Pelapor dan penemu memakai ID laporan beserta kode pengelolaan rahasia untuk memantau laporannya. Hanya
-        admin yang perlu login.</p>
+      <p>Tidak. Pelapor memakai ID laporan beserta kode pengelolaan rahasia di halaman <a class="link" href="/kelola">Kelola Laporan</a>. Hanya admin yang perlu login.</p>
     </details>
     <details class="faq">
       <summary>Kenapa laporan saya belum muncul?</summary>
-      <p>Laporan baru berstatus Menunggu Moderasi sampai admin menyetujuinya. Cek statusnya di <a class="link"
-          href="kelola.html">Kelola Laporan</a>. Jika admin meminta perbaikan, kamu bisa memperbaikinya di sana.</p>
+      <p>Laporan baru menunggu moderasi admin agar bebas dari data pribadi dan foto sensitif. Kamu dapat mengecek statusnya melalui <a class="link" href="/kelola">Kelola Laporan</a>.</p>
     </details>
     <details class="faq">
-      <summary>Bagaimana jika klaim saya ditolak?</summary>
-      <p>Kamu akan melihat alasan yang aman di halaman <a class="link" href="status-klaim.html">Status Klaim</a>. Jika
-        yakin itu barangmu, ajukan klaim baru dengan bukti tambahan.</p>
+      <summary>Bagaimana proses dan hasil klaim?</summary>
+      <p>Setelah mengirim klaim, admin akan memeriksa bukti pembeda yang kamu tulis. Jika diterima, admin menghubungi lewat kontak privat untuk serah terima; jika ditolak atau bukti kurang, kamu dapat mengajukan klaim ulang dengan bukti tambahan.<!-- TODO(owner): isi estimasi waktu pemeriksaan klaim bila sudah ditetapkan --></p>
     </details>
     <details class="faq">
       <summary>Kenapa ciri barang tidak ditampilkan lengkap?</summary>
@@ -64,21 +74,21 @@
     </details>
     <details class="faq">
       <summary>Bagaimana jika barang tidak diambil?</summary>
-      <p>Laporan dipindahkan ke arsip setelah masa aktif tertentu. Penanganan fisik barang mengikuti aturan kampus atau
-        kesepakatan dengan pihak yang menyimpannya.</p>
+      <p>Laporan dipindahkan ke arsip setelah masa aktif tertentu. Penanganan fisik barang mengikuti aturan kampus atau kesepakatan dengan pihak yang menyimpannya.</p>
     </details>
 
     <h2>Hubungi pengelola</h2>
+    <!-- TODO(owner): konfirmasi identitas pengelola, nomor WhatsApp, email, dan status operasional layanan -->
     <p>Pertanyaan, kode pengelolaan yang hilang, atau permintaan mengaktifkan kembali laporan: <a class="link"
-        href="https://wa.me/6282288924090">WhatsApp</a> atau <a class="link"
+        href="https://wa.me/62859106743454">WhatsApp Pengelola</a> atau <a class="link"
         href="mailto:findit@gunadarma.ac.id">findit@gunadarma.ac.id</a>.</p>
     <p style="margin-top: 14px; font-size: 0.85rem">Dikembangkan oleh tim Fahri, Rayhan, Zahra, Faisal, Ray, dan Joshua.
     </p>
   </main>
 
-  <script src="/js/data.js?v=20261224c"></script>
-  <script src="/js/site.js?v=20261224c"></script>
-  <script src="/js/pages.js?v=20261224c"></script>
+  <script src="/js/data.js?v=20261224d"></script>
+  <script src="/js/site.js?v=20261224d"></script>
+  <script src="/js/pages.js?v=20261224d"></script>
 </body>
 
 </html>

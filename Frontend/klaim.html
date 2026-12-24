@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Ajukan Klaim | FindIt Gunadarma</title>
-    <meta name="description" content="Website barang hilang dan ditemukan untuk mahasiswa Universitas Gunadarma." />
+    <meta name="description" content="Ajukan klaim kepemilikan barang ditemukan dengan bukti pembeda di FindIt Gunadarma." />
+    <link rel="canonical" href="https://findit-gunadarma.vercel.app/klaim" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FindIt Gunadarma" />
+    <meta property="og:title" content="Ajukan Klaim | FindIt Gunadarma" />
+    <meta property="og:description" content="Ajukan klaim kepemilikan barang ditemukan dengan bukti pembeda di FindIt Gunadarma." />
+    <meta property="og:url" content="https://findit-gunadarma.vercel.app/klaim" />
+    <meta property="og:image" content="https://findit-gunadarma.vercel.app/asset/hero-kampus.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,32 +20,35 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224c" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224d" />
   </head>
   <body data-nav="cari" data-page="klaim">
 
     <main class="wrap" id="main">
-      <a class="back-link" href="cari.html" data-back><i class="fa-solid fa-arrow-left"></i> Kembali ke detail barang</a>
+      <a class="back-link" href="/cari" data-back><i class="fa-solid fa-arrow-left"></i> Kembali ke detail barang</a>
+      <div class="hide" id="errBox"></div>
       <div class="lapor-grid" id="ada">
         <form class="card form" id="f" novalidate>
           <h1>Ajukan klaim</h1>
+          <p class="note" style="margin:0">Kolom bertanda <span class="req">*</span> wajib diisi.</p>
           <p class="notice" id="info"></p>
+          <div class="notice"><i class="fa-solid fa-list-check" aria-hidden="true"></i><div><b>Alur pemeriksaan klaim:</b> (1) Kirim bukti pembeda, (2) admin memeriksa kesesuaian bukti, (3) jika disetujui, admin menghubungimu lewat kontak privat untuk instruksi atau kode serah terima. Jika bukti kurang atau klaim ditolak, kamu bisa mengajukan klaim ulang dengan bukti tambahan yang lebih spesifik.<br><small>Estimasi waktu respons admin belum ditentukan pengelola (menunggu jadwal resmi).<!-- TODO(owner): isi SLA waktu respons klaim jika sudah ditetapkan --></small></div></div>
           <div class="grp">
             <p class="sec">Identitas pengklaim</p>
-            <label class="field">Nama lengkap <input name="claimant_name" required minlength="3" maxlength="80" autocomplete="name" /><small>Dipakai penemu atau admin untuk mengatur serah terima.</small></label>
+            <label class="field"><span>Nama lengkap <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="claimant_name" required minlength="3" maxlength="80" autocomplete="name" /><small>Dipakai penemu atau admin untuk mengatur serah terima.</small></label>
             <label class="field">NPM (opsional)<input name="student_number" inputmode="numeric" maxlength="10" autocomplete="off" /><small>Hanya diisi jika diminta. Dipakai untuk administrasi, tidak tampil di publik.</small></label>
             <div class="row">
-              <label class="field">Kontak<select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
-              <label class="field">Nomor atau email<input name="value" required /></label>
+              <label class="field"><span>Kanal kontak <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="method"><option>WhatsApp</option><option>Email</option><option>Telepon</option></select></label>
+              <label class="field"><span><span data-contact-label>Nomor WhatsApp</span> <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="value" required inputmode="tel" placeholder="0812xxxxxxxx" /></label>
             </div>
           </div>
           <div class="grp">
             <p class="sec">Bukti kepemilikan</p>
-            <label class="field">Ciri khusus barang<textarea name="claim_details" rows="5" required minlength="20" placeholder="Jelaskan ciri yang tidak terlihat di halaman publik, isi barang, atau kapan dan di mana terakhir kamu melihatnya."></textarea></label>
-            <label class="field">Foto bukti (opsional)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maksimal 3 MB. Foto barang yang sama atau bukti pembelian.</small></label>
+            <label class="field"><span>Ciri khusus barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><textarea name="claim_details" rows="5" required minlength="20" maxlength="800" placeholder="Contoh: Ada stiker logo kampus di dalam dompet, kartu ATM bank tertentu atas nama saya, dan gantungan tali merah."></textarea><small>Maksimal 800 karakter. Jangan hanya menuliskan ciri yang sudah terlihat di foto publik.</small></label>
+            <label class="field">Foto bukti (opsional)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maksimal 3 MB. Foto barang yang sama atau bukti pembelian (hindari menampakkan data sensitif seperti NIK).</small></label>
           </div>
-          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> Saya menyatakan barang ini milik saya dan setuju datanya dipakai untuk verifikasi klaim.</label></div>
-          <div class="acts"><a class="btn" href="cari.html" data-back>Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim klaim</button></div>
+          <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> <span>Saya menyatakan barang ini milik saya dan setuju datanya dipakai untuk verifikasi klaim. <span class="req">*</span><span class="sr"> wajib dicentang</span> (<a class="link" href="/privasi">Kebijakan privasi</a>)</span></label></div>
+          <div class="acts"><a class="btn" href="/cari" data-back>Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim klaim</button></div>
         </form>
         <aside class="card tips">
           <h2>Biar klaimmu disetujui</h2>
@@ -49,14 +60,18 @@
         </aside>
       </div>
       <div class="card done hide" id="tidak">
+        <i class="fa-solid fa-compass big" style="color:var(--primary)" aria-hidden="true"></i>
         <h1>Barang ini tidak bisa diklaim</h1>
-        <p class="note">Laporan belum disetujui, sudah diserahkan, atau diarsipkan.</p>
-        <div class="next"><a class="btn p" href="cari.html">Kembali ke Cari Barang</a></div>
+        <p class="note">ID laporan tidak ditemukan, belum disetujui admin, sudah diserahkan, atau sudah diarsipkan.</p>
+        <div class="next" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+          <a class="btn p" href="/cari">Kembali ke Cari Barang</a>
+          <a class="btn" href="/">Ke Beranda</a>
+        </div>
       </div>
     </main>
 
-    <script src="/js/data.js?v=20261224c"></script>
-    <script src="/js/site.js?v=20261224c"></script>
-    <script src="/js/pages.js?v=20261224c"></script>
+    <script src="/js/data.js?v=20261224d"></script>
+    <script src="/js/site.js?v=20261224d"></script>
+    <script src="/js/pages.js?v=20261224d"></script>
   </body>
 </html>
