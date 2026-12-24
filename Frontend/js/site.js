@@ -237,8 +237,16 @@
   const markSent = (key) => localStorage.setItem("findit.cd." + key, Date.now());
 
   function busy(btn, on, text) {
-    if (on) { btn.dataset.t = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${text || "Memproses"}`; }
-    else { btn.disabled = false; btn.innerHTML = btn.dataset.t || btn.innerHTML; }
+    if (on) {
+      btn.dataset.t = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add("is-busy");
+      btn.innerHTML = `<span class="fi-ring" aria-hidden="true"></span> ${esc(text || "Memproses")}...`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+      btn.innerHTML = btn.dataset.t || btn.innerHTML;
+    }
   }
 
   /* ---------- layout publik ---------- */
