@@ -24,7 +24,26 @@ export const ObserveInstrument = undefined;
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const databaseUrl = config.get<string>('DATABASE_URL');
+        const rawDatabaseUrl = config.get<string>('DATABASE_URL');
+        let databaseUrl = rawDatabaseUrl;
+        if (
+          rawDatabaseUrl &&
+          config.get<string>('DB_POOL_MODE') !== 'session'
+        ) {
+          try {
+            const parsed = new URL(rawDatabaseUrl);
+            if (
+              parsed.hostname.endsWith('.pooler.supabase.com') &&
+              (parsed.port === '' || parsed.port === '5432')
+            ) {
+              // Gunakan Supavisor Transaction Mode (6543) untuk serverless agar tidak menghabiskan batas 15 slot Session Mode (5432)
+              parsed.port = '6543';
+              databaseUrl = parsed.toString();
+            }
+          } catch {
+            // Biarkan apa adanya bila format URL khusus
+          }
+        }
         const host = config.get<string>('DB_HOST', '127.0.0.1');
         const useSsl =
           config.get<string>('DB_SSL') === 'true' ||
