@@ -1,6 +1,6 @@
 /* Dashboard admin FindIt Gunadarma - terhubung ke Backend NestJS + Supabase */
 (() => {
-  const { $, $$, esc, fmtDate, fmtShort, fmtDateTime, rel, badge, typePill, catIcon, toast, debounce, fillSelect, sensitive, safePhoto, busy } = FI;
+  const { $, $$, esc, fmtDate, fmtShort, fmtDateTime, rel, badge, typePill, catIcon, place, toast, debounce, fillSelect, sensitive, safePhoto, busy } = FI;
   const A = API.admin, S = API.S, CS = API.CS;
   const sess = A.session();
   if (!sess) { location.replace("/admin/login"); return; }
@@ -21,7 +21,6 @@
   const PER = 10;
   const ORDER = [S.MOD, S.ACTIVE, S.DONE, S.ARCH];
   let _proofBlobUrl = null;
-  const place = (r) => `${r.campus || "-"} · ${r.building || "-"}${r.area_name ? ", " + r.area_name : ""}`;
   const HIGH = ["Kartu identitas", "Dompet", "Handphone", "Elektronik"];
 
   /* ---------- shell ---------- */
@@ -276,6 +275,8 @@
       const [reports, claims] = await Promise.all([A.reports(), A.claims().catch(() => [])]);
       const mods = reports.filter((r) => r.status === S.MOD);
       const aktif = reports.filter((r) => r.status === S.ACTIVE);
+      const done = reports.filter((r) => r.status === S.DONE);
+      const arch = reports.filter((r) => r.status === S.ARCH);
       const waitClaims = claims.filter((c) => c.status === CS.WAIT);
       setCounts(mods.length, waitClaims.length);
 
@@ -293,7 +294,12 @@
         ...waitClaims.map((c) => ({ t: c.created_at, ic: "fa-hand", c: "k", h: `Klaim #${c.id} · ${c.report?.item_name || c.report_id}`, s: `Oleh ${c.claimant_name} · ${rel(c.created_at)}`, to: "/admin/klaim?open=" + c.id, b: "Periksa" })),
       ].sort((a, b) => a.t.localeCompare(b.t)).slice(0, 8);
 
-      const statusCounts = { [S.MOD]: mods.length, [S.ACTIVE]: aktif.length };
+      const statusCounts = {
+        [S.MOD]: mods.length,
+        [S.ACTIVE]: aktif.length,
+        [S.DONE]: done.length,
+        [S.ARCH]: arch.length,
+      };
       view().innerHTML = `
         <p class="lede">Ringkasan laporan dan klaim langsung dari database Supabase.</p>
         <div class="panel" style="margin-bottom:20px"><div class="panel-b"><div class="pipe" role="img" aria-label="Distribusi status laporan">${ORDER.map((s, i) => statusCounts[s] ? `<i class="c${i}" style="flex:${statusCounts[s]}" title="${esc(s)}: ${statusCounts[s]}"></i>` : "").join("")}</div>

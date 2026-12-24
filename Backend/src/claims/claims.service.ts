@@ -122,7 +122,7 @@ export class ClaimsService {
 
     const [rows, total] = await this.repoKlaim.findAndCount({
       where,
-      relations: { report: true },
+      relations: { report: { categories: true, locations: true } },
       select: {
         id: true,
         claimant_name: true,
@@ -140,6 +140,8 @@ export class ClaimsService {
           item_name: true,
           report_type: true,
           status: true,
+          categories: { id: true, name: true },
+          locations: { id: true, campus: true, building: true, area_name: true },
         },
       },
       order: orderBy,
@@ -171,7 +173,28 @@ export class ClaimsService {
   async findOne(id: number) {
     const klaimbyId = await this.repoKlaim.findOne({
       where: { id },
-      relations: { report: true },
+      relations: { report: { categories: true, locations: true } },
+      select: {
+        id: true,
+        claimant_name: true,
+        student_number_optional: true,
+        contact_private: true,
+        claim_details_private: true,
+        proof_photo_path: true,
+        rejection_reason: true,
+        status: true,
+        createdAt: true,
+        reviewedAt: true,
+        handedOverAt: true,
+        report: {
+          id: true,
+          item_name: true,
+          report_type: true,
+          status: true,
+          categories: { id: true, name: true },
+          locations: { id: true, campus: true, building: true, area_name: true },
+        },
+      },
     });
 
     if (!klaimbyId) {

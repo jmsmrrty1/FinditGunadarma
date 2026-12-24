@@ -139,4 +139,42 @@ describe('ClaimsService', () => {
     expect(hand.data.claim_status).toBe(ClaimStatus.HANDED_OVER);
     expect(hand.data.report_status).toBe(LostAndFoundStatus.HANDED_OVER);
   });
+
+  it('findAll() memuat relasi categories dan locations milik report agar lokasi & kategori tampil di admin klaim', async () => {
+    mockClaimsRepo.findAndCount.mockResolvedValueOnce([
+      [
+        {
+          id: 1,
+          claimant_name: 'Zahra',
+          student_number_optional: '51422630',
+          contact_private: 'WhatsApp: 081234567890',
+          claim_details_private: 'Ciri khusus lengkap lebih dari dua puluh huruf.',
+          proof_photo_path: null,
+          rejection_reason: null,
+          status: ClaimStatus.PENDING,
+          createdAt: new Date(),
+          reviewedAt: null,
+          handedOverAt: null,
+          report: {
+            id: 'FIND-26002',
+            item_name: 'Dompet warna biru',
+            report_type: 'found',
+            status: LostAndFoundStatus.FOUND,
+            categories: { id: 1, name: 'Dompet' },
+            locations: { id: 15, campus: 'Kampus E', building: 'Ilong', area_name: 'Area Umum' },
+          },
+        },
+      ],
+      1,
+    ]);
+
+    const res = await service.findAll({ page: 1, limit: 20, order: 'DESC', sort_by: 'createdAt' } as any);
+    expect(mockClaimsRepo.findAndCount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        relations: { report: { categories: true, locations: true } },
+      }),
+    );
+    expect(res.data[0].report.categories?.name).toBe('Dompet');
+    expect(res.data[0].report.locations).toMatchObject({ campus: 'Kampus E', building: 'Ilong' });
+  });
 });
