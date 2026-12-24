@@ -48,9 +48,9 @@ export const ObserveInstrument = undefined;
           retryDelay: 1000,
           connectTimeoutMS: 8000,
           extra: {
-            max: 2,
+            max: 1,
             min: 0,
-            idleTimeoutMillis: 10000,
+            idleTimeoutMillis: 3000,
             connectionTimeoutMillis: 8000,
             statement_timeout: 8000,
             query_timeout: 8000,
