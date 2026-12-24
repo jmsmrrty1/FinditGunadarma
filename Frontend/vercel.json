@@ -2,13 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    { "source": "/admin/dashboard", "destination": "/admin" },
-    { "source": "/admin/laporan", "destination": "/admin" },
-    { "source": "/admin/moderasi", "destination": "/admin" },
-    { "source": "/admin/klaim", "destination": "/admin" },
-    { "source": "/admin/pengaturan", "destination": "/admin" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
