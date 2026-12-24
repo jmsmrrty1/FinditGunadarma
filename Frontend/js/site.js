@@ -260,7 +260,7 @@
     nav.className = "nav";
     nav.innerHTML = `<a href="/" class="logo" aria-label="FindIt">
       <div class="logo-badge">
-        <img src="asset/logo-icon.png" alt="" class="logo-icon" />
+        <img src="/asset/logo-icon.png" alt="" class="logo-icon" />
         <span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span>
       </div>
     </a>

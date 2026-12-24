@@ -26,7 +26,7 @@
   $("#app").innerHTML = `
     <div class="a-shell">
       <aside class="a-side" id="side" aria-label="Menu admin">
-        <div class="a-brand"><div class="logo-badge" style="box-shadow:none;padding:0;background:transparent"><img src="../asset/logo-icon.png" alt="" class="logo-icon" /><span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span></div><small>Panel admin</small></div>
+        <div class="a-brand"><div class="logo-badge" style="box-shadow:none;padding:0;background:transparent"><img src="/asset/logo-icon.png" alt="" class="logo-icon" /><span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span></div><small>Panel admin</small></div>
         ${NAV.map(([g, items]) => `<div><p class="a-group">${g}</p><nav class="a-nav">${items.map(([k, t, ic, c]) => `<a href="#${k}" data-k="${k}"><i class="fa-solid ${ic}"></i>${t}${c ? `<span class="cnt hide" data-cnt="${c}">0</span>` : ""}</a>`).join("")}</nav></div>`).join("")}
         <div class="a-side-foot"><a href="/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i>Lihat website publik</a><a href="#" id="out"><i class="fa-solid fa-right-from-bracket"></i>Keluar</a></div>
       </aside>

@@ -162,7 +162,7 @@
           const res = await API.createClaim(r.id, { claimant_name: f.claimant_name.value.trim(), student_number: f.student_number.value.trim(), contact_private: f.method.value + ": " + f.value.value.trim(), claim_details: f.claim_details.value.trim(), proof_photo: proof.data });
           markSent("klaim");
           flash("last", { kind: "klaim", ...res, item: r.item_name });
-          location.href = "klaim-sukses.html";
+          location.href = "/klaim-sukses";
         } catch (err) { toast(err.message, "bad"); busy(btn, false); }
       };
     },
@@ -278,7 +278,7 @@
           markSent("lapor");
           res.report.photo = "";
           flash("last", { kind: "laporan", type, ...res });
-          location.href = "lapor-sukses.html";
+          location.href = "/lapor-sukses";
         } catch (err) { toast(err.message, "bad"); busy(btn, false); }
       };
     },
@@ -296,8 +296,12 @@
       };
       $(l.type === "hilang" ? "#next-hilang" : "#next-temu").classList.remove("hide");
       if (l.type === "hilang") {
-        const sug = await API.suggestions(l.report);
-        $("#sugList").innerHTML = sug.length ? sug.map(sugCard).join("") : '<p class="note">Belum ada laporan temuan yang mirip. Kami menyarankan cek lagi di <a class="link" href="cari.html">Cari Barang</a> dalam beberapa hari.</p>';
+        try {
+          const sug = await API.suggestions(l.report);
+          $("#sugList").innerHTML = sug.length ? sug.map(sugCard).join("") : '<p class="note">Belum ada laporan temuan yang mirip. Kami menyarankan cek lagi di <a class="link" href="/cari">Cari Barang</a> dalam beberapa hari.</p>';
+        } catch {
+          $("#sugList").innerHTML = '<p class="note">Cek laporan temuan di <a class="link" href="/cari">Cari Barang</a>.</p>';
+        }
       }
     },
 
