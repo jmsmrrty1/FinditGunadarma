@@ -23,7 +23,7 @@
 
   <link rel="icon" type="image/png" href="/asset/favicon.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="/css/site.css?v=20261224g" />
+  <link rel="stylesheet" href="/css/site.css?v=20261224h" />
 </head>
 
 <body data-nav="home" data-page="home">
@@ -47,7 +47,10 @@
               href="/lapor"><i class="fa-solid fa-plus-circle"></i> Laporkan Barang</a></div>
         </div>
         <div class="hero-photo">
-          <img src="/asset/hero-kampus.png" alt="Gedung kampus Gunadarma" width="600" height="450" fetchpriority="high" />
+          <picture>
+            <source type="image/webp" srcset="/asset/hero-kampus-800.webp 800w, /asset/hero-kampus-1200.webp 1200w" sizes="(max-width: 1180px) 45vw, 520px" />
+            <img src="/asset/hero-kampus-1200.jpg" alt="Gedung kampus Gunadarma" width="1200" height="900" fetchpriority="high" decoding="async" />
+          </picture>
           <div class="hang-tag hide" id="tag" aria-live="polite"></div>
         </div>
       </div>
@@ -109,9 +112,9 @@
     </div>
   </main>
 
-  <script src="/js/data.js?v=20261224g"></script>
-  <script src="/js/site.js?v=20261224g"></script>
-  <script src="/js/pages.js?v=20261224g"></script>
+  <script src="/js/data.js?v=20261224h"></script>
+  <script src="/js/site.js?v=20261224h"></script>
+  <script src="/js/pages.js?v=20261224h"></script>
 </body>
 
 </html>

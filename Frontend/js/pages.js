@@ -327,7 +327,7 @@
 
       if (f) {
         liveClear(f);
-        counter(f.claim_details, 800);
+        counter(f.claim_details, 1000);
         bindContactField(f);
         $$("input, select, textarea, button", f).forEach((el) => { el.disabled = true; });
       }
@@ -373,7 +373,16 @@
           checkForm(f);
           return toast("Centang kotak persetujuan terlebih dahulu.", "bad");
         }
-        if (!checkForm(f, { value: (v) => validContact(f.method.value, v), student_number: (v) => (v && !/^\d{6,10}$/.test(v) ? "NPM berisi 6–10 angka." : "") })) return;
+        if (!checkForm(f, {
+          value: (v) => validContact(f.method.value, v),
+          student_number: (v) => (v && !/^\d{6,10}$/.test(v) ? "NPM berisi 6–10 angka." : ""),
+          claim_details: (v) => {
+            const len = v.trim().length;
+            if (len < 20) return "Ciri khusus barang minimal 20 karakter.";
+            if (len > 1000) return "Ciri khusus barang maksimal 1000 karakter.";
+            return "";
+          },
+        })) return;
         const sp = guard(); if (sp) return toast(sp, "bad");
         const btn = $("button.p", f); busy(btn, true, "Mengirim");
         try {

@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (selaras frontend & batas payload Vercel 4.5 MB)
 
 /**
  * Pola path gambar hasil upload. Pakai di DTO laporan agar photo_url
@@ -52,7 +52,7 @@ export const IMAGE_UPLOAD_OPTIONS = {
     cb: (error: Error | null, accept: boolean) => void,
   ) => {
     if (!ALLOWED_MIME.includes(file.mimetype)) {
-      return cb(new BadRequestException('Hanya JPG, PNG, atau WebP'), false);
+      return cb(new BadRequestException('Hanya file JPG, PNG, atau WebP yang diperbolehkan.'), false);
     }
     cb(null, true);
   },

@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  type OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
@@ -9,6 +8,7 @@ import { basename } from 'node:path';
 import { Repository } from 'typeorm';
 import { ReportPhoto } from '../entities/report-photo.entity.js';
 import {
+  MAX_IMAGE_BYTES,
   UPLOADED_IMAGE_PATH_REGEX,
   detectImageType,
 } from '../utills/image.utills.js';
@@ -17,7 +17,7 @@ const PHOTO_FILENAME_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 
 @Injectable()
-export class UploadsService implements OnModuleInit {
+export class UploadsService {
   private tableReady = false;
 
   constructor(
@@ -40,15 +40,13 @@ export class UploadsService implements OnModuleInit {
     this.tableReady = true;
   }
 
-  async onModuleInit() {
-    try {
-      await this.ensureTable();
-    } catch (err) {
-      console.warn('UploadsService ensureTable deferred:', err);
-    }
-  }
-
   async saveImage(file: { buffer: Buffer; size: number }) {
+    if (!file?.buffer?.length || file.size === 0) {
+      throw new BadRequestException('File foto kosong atau rusak.');
+    }
+    if (file.size > MAX_IMAGE_BYTES || file.buffer.length > MAX_IMAGE_BYTES) {
+      throw new BadRequestException('Ukuran foto maksimal 3 MB.');
+    }
     const type = detectImageType(file.buffer);
     if (!type) {
       throw new BadRequestException(

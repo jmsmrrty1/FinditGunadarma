@@ -8,6 +8,7 @@ import {
   IsString,
   Matches,
   MaxLength,
+  MinLength,
 } from 'class-validator';
 import { PaginationDto } from './pagination.dto.js';
 import { ClaimStatus } from '../entities/claims.entity.js';
@@ -54,8 +55,9 @@ export class DtoClaims {
   contact_private: string;
 
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(1000)
+  @IsNotEmpty({ message: 'Ciri khusus barang wajib diisi.' })
+  @MinLength(20, { message: 'Ciri khusus barang minimal 20 karakter.' })
+  @MaxLength(1000, { message: 'Ciri khusus barang maksimal 1000 karakter.' })
   claim_details_private: string;
 }
 

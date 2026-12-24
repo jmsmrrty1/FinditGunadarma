@@ -67,7 +67,18 @@ Catatan penting backend (frontend hanya tampilan):
 - Kembalikan field publik saja untuk `GET /api/reports*` (lihat fungsi `pub()` di data.js untuk daftar field).
 - Simpan `manage_code`, `check_code`, dan `handover_code` sebagai hash. Tampilkan kode asli hanya sekali saat dibuat.
 - Validasi ulang semua input, ukuran/tipe foto, dan batasi laju request. Honeypot dan jeda di klien hanya lapisan tambahan.
-- Foto kini dikecilkan di browser (maks 900 px, JPEG) dan dikirim sebagai data URL. Untuk produksi, kirim sebagai file (multipart).
+- Foto kini dikecilkan di browser (maks 900 px, JPEG) dan dikirim lewat multipart FormData. Batas upload backend (`MAX_IMAGE_BYTES`) dan frontend disamakan menjadi **3 MB** (`JPG`, `PNG`, `WebP`) agar aman di bawah batas payload serverless Vercel (4,5 MB).
+- Panjang bukti klaim disamakan di backend DTO (`DtoClaims.claim_details_private`) dan frontend (`klaim.html` / `pages.js`): **minimal 20 karakter, maksimal 1000 karakter**.
+
+## Checklist Pra-Rilis & Keputusan Internal Pengelola (Jangan Tampilkan di Halaman Publik)
+1. **Keputusan SLA & Status Resmi**: Tentukan apakah FindIt memiliki estimasi waktu respons admin resmi (mis. 1x24 jam) dan apakah beroperasi independen atau berafiliasi unit kampus.
+2. **Environment Staging/Tes Terpisah**: Sebelum pelaporan mahasiswa nyata dibuka, siapkan project Supabase / env Vercel staging terpisah agar pengujian tulis tidak mencemari database produksi.
+3. **Pembersihan & Koreksi Data Tes Produksi**:
+   - `FIND-26001` (*Tumbler*): hapus atau perbarui deskripsi *"warna biru persis di foto"* (foto lama menunjuk `http://localhost:3000/...` sehingga ditolak `safePhoto` di produksi).
+   - `FIND-26002` (*Dompet warna biru*): rapikan deskripsi informal (*"Dompet biru gada duitnya"*), periksa foto agar tidak menampilkan bagian dalam dompet/isi sensitif, dan konfirmasi kejelasan nama lokasi `Kampus E · Ilong` (ID lokasi `17`).
+4. **Checklist Moderasi Laporan Asli**:
+   - Deskripsi publik dirapikan tanpa kontak pribadi/NPM dan tanpa membocorkan ciri pembeda rahasia.
+   - Foto wajib bebas wajah, NPM, nomor seri perangkat, isi dompet, atau dokumen pribadi (tolak atau minta perbaiki jika sensitif).
 
 ## Untuk Ray: padanan objek ke tabel
 reports (report_type = `type`, location_id = `campus`+`building`+`area_name`), categories, locations, private_contacts (`contact` per laporan),

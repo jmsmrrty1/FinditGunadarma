@@ -20,7 +20,7 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224g" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224h" />
   </head>
   <body data-nav="lapor" data-page="lapor" data-type="hilang">
 
@@ -36,7 +36,7 @@
             <label class="field"><span>Nama atau jenis barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="item_name" required placeholder="Tumbler biru" /></label>
             <div class="row">
               <label class="field"><span>Kategori <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="category" required><option value="">Pilih kategori</option></select></label>
-              <label class="field">Foto barang (opsional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maks. 3 MB. Hindari foto yang menampilkan NPM, nomor seri, atau dokumen pribadi.</small></label>
+              <div class="field photo-field"><label for="photoPickBtn">Foto barang (opsional)</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maks. 3 MB. Hindari foto yang menampilkan NPM, nomor seri, atau dokumen pribadi.</small></div>
             </div>
             <label class="field"><span>Deskripsi barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><textarea name="description_public" rows="3" required minlength="10" placeholder="Warna, merek, ciri khas"></textarea><small>Bagian ini tampil di publik. Jangan menulis nomor telepon, email, atau NPM.</small></label>
           </div>
@@ -44,7 +44,7 @@
             <p class="sec">Lokasi dan waktu</p>
             <div class="row">
               <label class="field"><span>Kampus <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="campus" required><option value="">Pilih kampus</option></select></label>
-              <label class="field"><span>Gedung <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="building" required disabled><option value="">Pilih kampus dulu</option></select><small class="field-hint" id="fbHint">Pilih kampus dulu</small></label>
+              <label class="field"><span>Gedung <span class="req">*</span><span class="sr"> wajib diisi</span></span><select name="building" required disabled aria-describedby="fbHint"><option value="">Pilih gedung</option></select><small class="field-hint" id="fbHint">Pilih kampus dulu</small></label>
             </div>
             <label class="field">Detail lokasi (opsional)<input name="area_name" placeholder="Lantai 3, dekat tangga" /></label>
             <div class="row">
@@ -75,8 +75,8 @@
       </div>
     </main>
 
-    <script src="/js/data.js?v=20261224g"></script>
-    <script src="/js/site.js?v=20261224g"></script>
-    <script src="/js/pages.js?v=20261224g"></script>
+    <script src="/js/data.js?v=20261224h"></script>
+    <script src="/js/site.js?v=20261224h"></script>
+    <script src="/js/pages.js?v=20261224h"></script>
   </body>
 </html>

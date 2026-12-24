@@ -121,10 +121,14 @@
         b,
         hasCampus
           ? (allLabel ? "Semua gedung" : "Pilih gedung atau area")
-          : "Pilih kampus dulu"
+          : "Pilih gedung"
       );
       buildSel.disabled = !hasCampus;
-      if (hintEl) hintEl.classList.toggle("hide", hasCampus);
+      if (hintEl) {
+        hintEl.classList.toggle("hide", hasCampus);
+        if (!hasCampus && hintEl.id) buildSel.setAttribute("aria-describedby", hintEl.id);
+        else buildSel.removeAttribute("aria-describedby");
+      }
     };
     campusSel.addEventListener("change", upd);
     upd();
@@ -210,6 +214,7 @@
   const OKTYPE = ["image/jpeg", "image/png", "image/webp"];
   async function readPhoto(file, max = 900) {
     if (!file) return "";
+    if (file.size === 0) throw new Error("File foto kosong atau rusak.");
     if (!OKTYPE.includes(file.type) || !/^[\w\-. ()]+\.(jpe?g|png|webp)$/i.test(file.name) || /\.(php|js|exe|html?|svg)\./i.test(file.name))
       throw new Error("Foto harus berformat JPG, PNG, atau WebP dengan nama file biasa.");
     if (file.size > 3 * 1024 * 1024) throw new Error("Ukuran foto maksimal 3 MB.");
@@ -227,16 +232,32 @@
     const state = { data: "" };
     const field = input.closest(".field");
     input.classList.add("sr");
+    input.setAttribute("aria-hidden", "true");
+    input.tabIndex = -1;
 
+    const baseId = (input.name || "photo").replace(/[^a-z0-9_-]/gi, "");
     const wrap = document.createElement("div");
     wrap.className = "file-ui";
     const pickBtn = document.createElement("button");
     pickBtn.type = "button";
     pickBtn.className = "btn sm";
+    pickBtn.id = baseId + "PickBtn";
     pickBtn.innerHTML = '<i class="fa-solid fa-image" aria-hidden="true"></i> Pilih foto';
+
+    const lbl = field ? $("label", field) : null;
+    if (lbl && !lbl.contains(pickBtn)) lbl.setAttribute("for", pickBtn.id);
+
     const nameEl = document.createElement("span");
     nameEl.className = "file-name";
+    nameEl.id = baseId + "FileName";
+    nameEl.setAttribute("aria-live", "polite");
+    nameEl.setAttribute("aria-atomic", "true");
     nameEl.textContent = "Belum ada foto dipilih";
+
+    const helpEl = field ? $("small", field) : null;
+    if (helpEl && !helpEl.id) helpEl.id = baseId + "Help";
+    pickBtn.setAttribute("aria-describedby", [nameEl.id, helpEl?.id].filter(Boolean).join(" "));
+
     wrap.append(pickBtn, nameEl);
     input.after(wrap);
 
@@ -362,7 +383,7 @@
       <div class="footer-brand"><h3>FindIt Gunadarma</h3><p>Satu tempat untuk mencari barang yang hilang, melaporkan barang yang ditemukan, dan mengajukan klaim dengan aman. Website ini hanya media informasi, bukan tempat penyimpanan barang.</p></div>
       <div class="footer-col"><h4>Halaman</h4><a href="/">Beranda</a><a href="/cari">Cari Barang</a><a href="/lapor">Laporkan Barang</a><a href="/arsip">Arsip Barang</a></div>
       <div class="footer-col"><h4>Bantuan &amp; Kebijakan</h4><a href="/kelola">Kelola Laporan</a><a href="/tentang">Tentang &amp; Cakupan</a><a href="/privasi">Kebijakan Privasi</a><a href="/admin/login">Masuk Admin</a></div>
-      <div class="footer-col"><h4>Kontak Pengelola</h4><a href="https://wa.me/6282288924090" target="_blank" rel="noopener noreferrer">WhatsApp Pengelola</a><a href="mailto:findit@gunadarma.ac.id">findit@gunadarma.ac.id</a><span>Kampus D, E &amp; G · Universitas Gunadarma</span></div>
+      <div class="footer-col"><h4>Kontak Pengelola</h4><a href="https://wa.me/6282288924090" target="_blank" rel="noopener noreferrer">WhatsApp Pengelola</a><a href="mailto:findit@gunadarma.ac.id">findit@gunadarma.ac.id</a><span>Dikelola Tim FindIt Gunadarma · Kampus D, E &amp; G</span></div>
     </div><div class="footer-bottom"><p>&copy; 2026 FindIt Gunadarma. Media informasi barang hilang &amp; ditemukan.</p>
       <div class="footer-socials"><a href="https://www.instagram.com/kedai_seandainya/" target="_blank" rel="noopener noreferrer" aria-label="Instagram FindIt Gunadarma"><i class="fa-brands fa-instagram"></i></a><a href="mailto:findit@gunadarma.ac.id" aria-label="Email pengelola"><i class="fa-regular fa-envelope"></i></a></div></div></div>`;
     document.body.append(f);

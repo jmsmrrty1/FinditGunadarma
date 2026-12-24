@@ -20,7 +20,7 @@
     
     <link rel="icon" type="image/png" href="/asset/favicon.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="/css/site.css?v=20261224g" />
+    <link rel="stylesheet" href="/css/site.css?v=20261224h" />
   </head>
   <body data-nav="cari" data-page="klaim">
 
@@ -32,7 +32,7 @@
           <h1>Ajukan klaim</h1>
           <p class="note" style="margin:0">Kolom bertanda <span class="req">*</span> wajib diisi.</p>
           <p class="notice" id="info"></p>
-          <div class="notice"><i class="fa-solid fa-list-check" aria-hidden="true"></i><div><b>Alur pemeriksaan klaim:</b> (1) Kirim bukti pembeda, (2) admin memeriksa kesesuaian bukti, (3) jika disetujui, admin menghubungimu lewat kontak privat untuk instruksi atau kode serah terima. Jika bukti kurang atau klaim ditolak, kamu bisa mengajukan klaim ulang dengan bukti tambahan yang lebih spesifik.<br><small>Estimasi waktu respons admin belum ditentukan pengelola (menunggu jadwal resmi).<!-- TODO(owner): isi SLA waktu respons klaim jika sudah ditetapkan --></small></div></div>
+          <div class="notice"><i class="fa-solid fa-list-check" aria-hidden="true"></i><div><b>Alur pemeriksaan klaim:</b> (1) Kirim bukti pembeda, (2) admin memeriksa kesesuaian bukti, (3) jika bukti cocok, admin menghubungimu lewat kontak privat untuk koordinasi serah terima. Jika bukti kurang atau klaim ditolak, kamu dapat mengajukan klaim ulang dengan bukti tambahan yang lebih spesifik.<br><small>Admin akan memeriksa bukti yang kamu kirim. Simpan nomor referensi klaim yang muncul setelah mengirim.</small></div></div>
           <div class="grp">
             <p class="sec">Identitas pengklaim</p>
             <label class="field"><span>Nama lengkap <span class="req">*</span><span class="sr"> wajib diisi</span></span><input name="claimant_name" required minlength="3" maxlength="80" autocomplete="name" /><small>Dipakai penemu atau admin untuk mengatur serah terima.</small></label>
@@ -44,8 +44,8 @@
           </div>
           <div class="grp">
             <p class="sec">Bukti kepemilikan</p>
-            <label class="field"><span>Ciri khusus barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><textarea name="claim_details" rows="5" required minlength="20" maxlength="800" placeholder="Contoh: Ada stiker logo kampus di dalam dompet, kartu ATM bank tertentu atas nama saya, dan gantungan tali merah."></textarea><small>Maksimal 800 karakter. Jangan hanya menuliskan ciri yang sudah terlihat di foto publik.</small></label>
-            <label class="field">Foto bukti (opsional)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maksimal 3 MB. Foto barang yang sama atau bukti pembelian (hindari menampakkan data sensitif seperti NIK).</small></label>
+            <label class="field"><span>Ciri khusus barang <span class="req">*</span><span class="sr"> wajib diisi</span></span><textarea name="claim_details" rows="5" required minlength="20" maxlength="1000" placeholder="Contoh: Ada stiker logo kampus di dalam dompet, kartu ATM bank tertentu atas nama saya, dan gantungan tali merah."></textarea><small>Minimal 20, maksimal 1000 karakter. Jangan hanya menuliskan ciri yang sudah terlihat di foto publik.</small></label>
+            <div class="field photo-field"><label for="proofPickBtn">Foto bukti (opsional)</label><input name="proof" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG, atau WebP, maksimal 3 MB. Foto barang yang sama atau bukti pembelian (hindari menampakkan data sensitif seperti NIK).</small></div>
           </div>
           <div class="field"><label class="choice"><input type="checkbox" name="consent" required /> <span>Saya menyatakan barang ini milik saya dan setuju datanya dipakai untuk verifikasi klaim. <span class="req">*</span><span class="sr"> wajib dicentang</span> (<a class="link" href="/privasi">Kebijakan privasi</a>)</span></label></div>
           <div class="acts"><a class="btn" href="/cari" data-back>Batal</a><button class="btn p" type="submit"><i class="fa-solid fa-paper-plane"></i> Kirim klaim</button></div>
@@ -70,8 +70,8 @@
       </div>
     </main>
 
-    <script src="/js/data.js?v=20261224g"></script>
-    <script src="/js/site.js?v=20261224g"></script>
-    <script src="/js/pages.js?v=20261224g"></script>
+    <script src="/js/data.js?v=20261224h"></script>
+    <script src="/js/site.js?v=20261224h"></script>
+    <script src="/js/pages.js?v=20261224h"></script>
   </body>
 </html>

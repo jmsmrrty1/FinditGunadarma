@@ -15,8 +15,6 @@ import { AuthModule } from './auth/auth.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { AdminModule } from './admin/admin.module.js';
 
-// ObserveModule hanya diaktifkan jika OBSERVE_APP_KEY diisi
-const observeEnabled = Boolean(process.env.OBSERVE_APP_KEY);
 export const ObserveInstrument = undefined;
 
 @Module({
@@ -46,8 +44,18 @@ export const ObserveInstrument = undefined;
               }),
           ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
           driver: pg,
-          connectTimeoutMS: 5000,
-          extra: { connectionTimeoutMillis: 5000 },
+          retryAttempts: 2,
+          retryDelay: 1000,
+          connectTimeoutMS: 8000,
+          extra: {
+            max: 2,
+            min: 0,
+            idleTimeoutMillis: 10000,
+            connectionTimeoutMillis: 8000,
+            statement_timeout: 8000,
+            query_timeout: 8000,
+            allowExitOnIdle: true,
+          },
           autoLoadEntities: true,
           synchronize: false,
         };
