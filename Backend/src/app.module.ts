@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import pg from 'pg';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -44,6 +45,7 @@ export const ObserveInstrument = undefined;
                 database: config.get<string>('DB_NAME', 'postgres'),
               }),
           ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+          driver: pg,
           connectTimeoutMS: 5000,
           extra: { connectionTimeoutMillis: 5000 },
           autoLoadEntities: true,
