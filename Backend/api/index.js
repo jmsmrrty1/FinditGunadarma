@@ -27,16 +27,23 @@ async function getApp() {
 export default async function handler(req, res) {
   try {
     const expressApp = await getApp();
-    return expressApp(req, res);
+    await new Promise((resolve, reject) => {
+      res.once('finish', resolve);
+      res.once('close', resolve);
+      res.once('error', reject);
+      expressApp(req, res);
+    });
   } catch (err) {
     console.error('Vercel handler error:', err);
-    res.statusCode = 500;
-    res.setHeader('Content-Type', 'application/json');
-    res.end(
-      JSON.stringify({
-        error: 'Function initialization failed',
-        message: err instanceof Error ? err.message : String(err),
-      }),
-    );
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(
+        JSON.stringify({
+          error: 'Function initialization failed',
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }
   }
 }

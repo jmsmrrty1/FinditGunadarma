@@ -44,6 +44,8 @@ export const ObserveInstrument = undefined;
                 database: config.get<string>('DB_NAME', 'postgres'),
               }),
           ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+          connectTimeoutMS: 5000,
+          extra: { connectionTimeoutMillis: 5000 },
           autoLoadEntities: true,
           synchronize: false,
         };
