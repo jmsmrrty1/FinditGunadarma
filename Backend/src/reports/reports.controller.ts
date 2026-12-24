@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, U
 import { ReportsService } from './reports.service.js';
 import { DeleteReportDto, DtoLaporan, ListReportsDto, UpdateDto, UpdateStatusReportsDto } from '../dto/reports.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../common/throttler.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { IMAGE_UPLOAD_OPTIONS } from '../utills/image.utills.js';
 

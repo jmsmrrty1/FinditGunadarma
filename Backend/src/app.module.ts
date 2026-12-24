@@ -9,7 +9,7 @@ import { LocationsModule } from './locations/locations.module.js';
 import { PrivateContactsModule } from './private-contacts/private-contacts.module.js';
 import { ClaimsModule } from './claims/claims.module.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from './common/throttler.js';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';

@@ -6,7 +6,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../common/throttler.js';
 import { MAX_IMAGE_BYTES } from '../utills/image.utills.js';
 import { UploadsService } from './uploads.service.js';
 
