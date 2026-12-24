@@ -10,6 +10,7 @@
     ["Antrean kerja", [["moderasi", "Moderasi", "fa-clipboard-check", "mod"], ["klaim", "Klaim", "fa-hand", "klaim"]]],
     ["Sistem", [["pengaturan", "Pengaturan", "fa-sliders"]]],
   ];
+  const adminHref = (k) => (k === "dashboard" ? "/admin" : "/admin/" + k);
   const TITLE = {
     dashboard: "Ringkasan",
     laporan: "Daftar laporan",
@@ -27,7 +28,7 @@
     <div class="a-shell">
       <aside class="a-side" id="side" aria-label="Menu admin">
         <div class="a-brand"><div class="logo-badge" style="box-shadow:none;padding:0;background:transparent"><img src="/asset/logo-icon.png" alt="" class="logo-icon" /><span class="logo-text"><span class="brand-find">Find</span><span class="brand-it">It</span></span></div><small>Panel admin</small></div>
-        ${NAV.map(([g, items]) => `<div><p class="a-group">${g}</p><nav class="a-nav">${items.map(([k, t, ic, c]) => `<a href="#${k}" data-k="${k}"><i class="fa-solid ${ic}"></i>${t}${c ? `<span class="cnt hide" data-cnt="${c}">0</span>` : ""}</a>`).join("")}</nav></div>`).join("")}
+        ${NAV.map(([g, items]) => `<div><p class="a-group">${g}</p><nav class="a-nav">${items.map(([k, t, ic, c]) => `<a href="${adminHref(k)}" data-k="${k}"><i class="fa-solid ${ic}"></i>${t}${c ? `<span class="cnt hide" data-cnt="${c}">0</span>` : ""}</a>`).join("")}</nav></div>`).join("")}
         <div class="a-side-foot"><a href="/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i>Lihat website publik</a><a href="#" id="out"><i class="fa-solid fa-right-from-bracket"></i>Keluar</a></div>
       </aside>
       <div>
@@ -143,7 +144,7 @@
       <div><h3>Informasi publik</h3><dl class="kv"><dt>Kategori</dt><dd>${esc(r.category)}</dd><dt>Lokasi</dt><dd>${esc(place(r))}</dd><dt>Tanggal</dt><dd>${fmtDate(r.event_date)}${r.event_time ? ", " + esc(r.event_time) : ""}</dd>
         <dt>Dikirim</dt><dd>${fmtDateTime(r.created_at)}</dd><dt>Deskripsi</dt><dd>${esc(r.description_public) || "-"}</dd></dl></div>
       <div><h3>Kontak privat</h3><div class="maskrow"><span>${esc(d.contactMethod)}: <b id="cv">${esc(d.contactMasked)}</b></span>${d.hasContact ? '<button class="btn sm" id="rev" type="button">Tampilkan</button>' : ""}</div></div>
-      ${d.claims.length ? `<div><h3>Klaim terkait</h3>${d.claims.map((c) => `<div class="maskrow" style="margin-bottom:6px"><span><b>#${esc(c.id)}</b> · ${esc(c.claimant_name)}</span><span>${badge(c.status)} <a class="link" href="#klaim?open=${esc(c.id)}">Buka</a></span></div>`).join("")}</div>` : ""}
+      ${d.claims.length ? `<div><h3>Klaim terkait</h3>${d.claims.map((c) => `<div class="maskrow" style="margin-bottom:6px"><span><b>#${esc(c.id)}</b> · ${esc(c.claimant_name)}</span><span>${badge(c.status)} <a class="link" href="/admin/klaim?open=${esc(c.id)}">Buka</a></span></div>`).join("")}</div>` : ""}
     </div>`, foot);
     const sl = $("#slide");
     if ($("#rev", sl)) {
@@ -180,7 +181,7 @@
     const foot = c.status === CS.WAIT ? '<button class="btn p" data-d="setuju">Setujui klaim</button><button class="btn danger" data-d="tolak">Tolak klaim</button>' : "";
     openSlide(`<div class="slide-h"><div><span class="tag-id">#${esc(c.id)}</span> ${badge(c.status)}<h2>Klaim untuk ${esc(r.item_name)}</h2></div><button class="x" aria-label="Tutup" type="button"><i class="fa-solid fa-xmark"></i></button></div><div class="slide-b">
       ${HIGH.includes(r.category) ? '<div class="notice warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Barang bernilai tinggi atau dokumen penting. Pastikan kecocokan bukti sebelum menyetujui.</span></div>' : ""}
-      <div><h3>Barang yang diklaim</h3><dl class="kv"><dt>Laporan</dt><dd><a class="link" href="#laporan?open=${esc(r.id)}">${esc(r.id)}</a></dd><dt>Kategori</dt><dd>${esc(r.category)}</dd><dt>Lokasi</dt><dd>${esc(place(r))}</dd></dl></div>
+      <div><h3>Barang yang diklaim</h3><dl class="kv"><dt>Laporan</dt><dd><a class="link" href="/admin/laporan?open=${esc(r.id)}">${esc(r.id)}</a></dd><dt>Kategori</dt><dd>${esc(r.category)}</dd><dt>Lokasi</dt><dd>${esc(place(r))}</dd></dl></div>
       <div><h3>Pengklaim</h3><dl class="kv"><dt>Nama</dt><dd>${esc(c.claimant_name)}</dd><dt>NPM</dt><dd>${esc(c.student_number) || "Tidak diisi"}</dd><dt>Kontak</dt><dd>${esc(c.contact_private) || "-"}</dd><dt>Dikirim</dt><dd>${fmtDateTime(c.created_at)}</dd></dl></div>
       <div><h3>Bukti dari pengklaim</h3><div class="quote">${esc(c.claim_details) || "-"}</div></div>
       ${c.reviewed_at ? `<div><h3>Hasil pemeriksaan</h3><dl class="kv"><dt>Diputuskan</dt><dd>${fmtDateTime(c.reviewed_at)}</dd></dl></div>` : ""}
@@ -233,19 +234,19 @@
       const max = Math.max(1, ...categories.map((x) => x[1]), ...places.map((x) => x[1]));
 
       const work = [
-        ...mods.map((r) => ({ t: r.created_at, ic: "fa-clipboard-check", c: "m", h: `Moderasi · ${r.item_name}`, s: `${r.type === "temu" ? "Penemuan" : "Kehilangan"} · ${place(r)} · ${rel(r.created_at)}`, to: "#moderasi", b: "Tinjau" })),
-        ...waitClaims.map((c) => ({ t: c.created_at, ic: "fa-hand", c: "k", h: `Klaim #${c.id} · ${c.report?.item_name || c.report_id}`, s: `Oleh ${c.claimant_name} · ${rel(c.created_at)}`, to: "#klaim?open=" + c.id, b: "Periksa" })),
+        ...mods.map((r) => ({ t: r.created_at, ic: "fa-clipboard-check", c: "m", h: `Moderasi · ${r.item_name}`, s: `${r.type === "temu" ? "Penemuan" : "Kehilangan"} · ${place(r)} · ${rel(r.created_at)}`, to: "/admin/moderasi", b: "Tinjau" })),
+        ...waitClaims.map((c) => ({ t: c.created_at, ic: "fa-hand", c: "k", h: `Klaim #${c.id} · ${c.report?.item_name || c.report_id}`, s: `Oleh ${c.claimant_name} · ${rel(c.created_at)}`, to: "/admin/klaim?open=" + c.id, b: "Periksa" })),
       ].sort((a, b) => a.t.localeCompare(b.t)).slice(0, 8);
 
       const statusCounts = { [S.MOD]: mods.length, [S.ACTIVE]: aktif.length };
       view().innerHTML = `
         <p class="lede">Ringkasan laporan dan klaim langsung dari database Supabase.</p>
         <div class="panel" style="margin-bottom:20px"><div class="panel-b"><div class="pipe" role="img" aria-label="Distribusi status laporan">${ORDER.map((s, i) => statusCounts[s] ? `<i class="c${i}" style="flex:${statusCounts[s]}" title="${esc(s)}: ${statusCounts[s]}"></i>` : "").join("")}</div>
-          <div class="legend">${ORDER.map((s, i) => `<a href="#laporan?status=${encodeURIComponent(s)}"><span class="dot c${i}"></span>${esc(s)} <b>${statusCounts[s]}</b></a>`).join("")}</div></div></div>
+          <div class="legend">${ORDER.map((s, i) => `<a href="/admin/laporan?status=${encodeURIComponent(s)}"><span class="dot c${i}"></span>${esc(s)} <b>${statusCounts[s]}</b></a>`).join("")}</div></div></div>
         <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-          <a class="kpi ${mods.length ? "hot" : ""}" href="#moderasi"><b>${mods.length}</b><span>Menunggu moderasi</span></a>
-          <a class="kpi ${waitClaims.length ? "hot" : ""}" href="#klaim"><b>${waitClaims.length}</b><span>Klaim menunggu pemeriksaan</span></a>
-          <a class="kpi" href="#laporan"><b>${aktif.length}</b><span>Laporan aktif di publik</span></a>
+          <a class="kpi ${mods.length ? "hot" : ""}" href="/admin/moderasi"><b>${mods.length}</b><span>Menunggu moderasi</span></a>
+          <a class="kpi ${waitClaims.length ? "hot" : ""}" href="/admin/klaim"><b>${waitClaims.length}</b><span>Klaim menunggu pemeriksaan</span></a>
+          <a class="kpi" href="/admin/laporan"><b>${aktif.length}</b><span>Laporan aktif di publik</span></a>
         </div>
         <div class="cols">
           <section class="panel"><div class="panel-h"><div><h2>Perlu tindakan</h2><small>Diurutkan dari yang paling lama menunggu</small></div></div>
@@ -420,9 +421,19 @@
   };
 
   /* ---------- router ---------- */
+  function parseLocation() {
+    if (location.hash && location.hash.length > 1) {
+      const [hp, hq] = location.hash.slice(1).split("?");
+      const cleanPath = adminHref(V[hp] ? hp : "dashboard") + (hq ? "?" + hq : "");
+      history.replaceState(null, "", cleanPath);
+    }
+    const seg = location.pathname.replace(/^\/admin\/?/, "").replace(/\/+$/, "");
+    const key = V[seg] ? seg : "dashboard";
+    return { key, params: new URLSearchParams(location.search) };
+  }
+
   async function route() {
-    const [path, q] = location.hash.slice(1).split("?");
-    const key = V[path] ? path : "dashboard";
+    const { key, params } = parseLocation();
     closeSlide();
     $("#side").classList.remove("open");
     $$(".a-nav a").forEach((a) => { a.classList.toggle("on", a.dataset.k === key); if (a.dataset.k === key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -430,15 +441,28 @@
     document.title = TITLE[key] + " | Admin FindIt";
     view().onclick = null;
     loading();
-    try { await V[key](new URLSearchParams(q || "")); }
+    try { await V[key](params); }
     catch (e) {
       if (/Sesi|Token|Unauthorized/i.test(e.message)) return location.replace("/admin/login");
       view().innerHTML = `<div class="notice bad"><i class="fa-solid fa-circle-exclamation"></i><span>${esc(e.message)}</span></div>`;
     }
     scrollTo(0, 0);
   }
-  addEventListener("hashchange", route);
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="/admin"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+    const url = new URL(a.href, location.origin);
+    if (url.pathname === "/admin/login") return;
+    e.preventDefault();
+    if (url.pathname + url.search !== location.pathname + location.search) {
+      history.pushState(null, "", url.pathname + url.search);
+    }
+    route();
+  });
+
+  addEventListener("popstate", route);
+  const { key: initKey } = parseLocation();
   route();
-  const initHash = location.hash.slice(1).split("?")[0];
-  if (initHash && initHash !== "dashboard") refreshCounts();
+  if (initKey !== "dashboard") refreshCounts();
 })();

@@ -46,7 +46,7 @@
 
   let cachedMeta = null;
 
-  async function apiFetch(path, options = {}) {
+  async function apiFetch(path, options = {}, attempt = 0) {
     const headers = new Headers(options.headers || {});
     if (options.token) {
       headers.set("Authorization", "Bearer " + options.token);
@@ -59,8 +59,9 @@
       headers.set("Content-Type", "application/json");
     }
 
+    const method = (options.method || "GET").toUpperCase();
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15000);
+    const timer = setTimeout(() => ctl.abort(), 30000);
     let res;
     try {
       res = await fetch(`${API_BASE}${path}`, {
@@ -68,6 +69,16 @@
         headers,
         signal: ctl.signal,
       });
+    } catch (err) {
+      clearTimeout(timer);
+      const isAbort = err?.name === "AbortError" || /abort/i.test(String(err?.message));
+      if (isAbort && method === "GET" && attempt < 1) {
+        return apiFetch(path, options, attempt + 1);
+      }
+      if (isAbort) {
+        throw new Error("Koneksi ke server melebihi batas waktu. Coba muat ulang halaman.");
+      }
+      throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internetmu.");
     } finally {
       clearTimeout(timer);
     }
