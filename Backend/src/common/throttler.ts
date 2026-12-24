@@ -39,6 +39,12 @@ export class ThrottlerGuard implements CanActivate {
     const route = `${context.getClass().name}:${context.getHandler().name}`;
     const key = `${ip}:${route}`;
     const now = Date.now();
+    if (this.hits.size > 5000) {
+      for (const [k, v] of this.hits) {
+        if (v.resetAt <= now) this.hits.delete(k);
+      }
+      if (this.hits.size > 10000) this.hits.clear();
+    }
     const entry = this.hits.get(key);
 
     if (!entry || entry.resetAt <= now) {

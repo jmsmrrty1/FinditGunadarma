@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { TambahKategori, UpdateKategori } from '../dto/categories.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -19,19 +19,19 @@ export class CategoriesController {
   }
 
   @Get('find/:id')
-  async findOne(@Param('id') id: number) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.serviceCategories.findOne(id);
   }
 
   @Patch('update/:id')
   @UseGuards(JwtAuthGuard)
-  async updateKategori(@Param('id') id: number, @Body() updateKategori: UpdateKategori) {
+  async updateKategori(@Param('id', ParseIntPipe) id: number, @Body() updateKategori: UpdateKategori) {
     return this.serviceCategories.update(id, updateKategori)
   }
 
   @Delete('delete/:id')
   @UseGuards(JwtAuthGuard)
-  async deleteKategori(@Param('id') id: number) {
+  async deleteKategori(@Param('id', ParseIntPipe) id: number) {
     return this.serviceCategories.delete(id)
   }
 }

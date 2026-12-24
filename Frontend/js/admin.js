@@ -273,7 +273,7 @@
         ${meta.settings.moderation ? "" : '<div class="notice warn" style="margin-bottom:16px"><i class="fa-solid fa-circle-info"></i><span>Moderasi sedang dimatikan di Pengaturan. Laporan baru langsung tampil. Antrean di bawah adalah laporan yang masuk sebelumnya.</span></div>'}
         <div class="queue" id="q">${q.length ? q.map((r) => {
           const fl = sensitive(r.description_public), d = dup(r);
-          return `<article class="panel qcard" data-id="${esc(r.id)}"><div class="qimg">${r.photo ? `<img src="${r.photo}" alt="Foto laporan">` : catIcon(r.category)}</div>
+          return `<article class="panel qcard" data-id="${esc(r.id)}"><div class="qimg">${safePhoto(r.photo) ? `<img src="${safePhoto(r.photo)}" alt="Foto laporan">` : catIcon(r.category)}</div>
             <div>${typePill(r.type)} <span class="tag-id">${esc(r.id)}</span> <small class="muted">${rel(r.created_at)}</small>${r.needs_fix ? ' <span class="badge warn">Menunggu perbaikan pelapor</span>' : ""}
               <h3>${esc(r.item_name)}</h3><small class="muted">${esc(r.category)} · ${esc(place(r))} · ${fmtDate(r.event_date)}</small>
               <div class="pub">${esc(r.description_public) || "<i>Tanpa deskripsi</i>"}</div>

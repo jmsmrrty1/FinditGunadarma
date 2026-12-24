@@ -205,9 +205,10 @@
     return s;
   };
 
-  async function fetchAllReports(params = {}) {
+  async function fetchAllReports(params = {}, token = "") {
     const qs = new URLSearchParams({ limit: "50", ...params });
-    const res = await apiFetch(`/reports/findAll?${qs.toString()}`);
+    const path = token ? `/admin/reports/findAll?${qs.toString()}` : `/reports/findAll?${qs.toString()}`;
+    const res = await apiFetch(path, token ? { token } : {});
     const rows = Array.isArray(res?.data) ? res.data : [];
     return rows.map(mapReport).filter(Boolean);
   }
@@ -355,7 +356,13 @@
     async manageLookup(id, code) {
       if (!id || !code) return null;
       try {
-        const res = await apiFetch(`/reports/findOne/${encodeURIComponent(id.trim())}`);
+        const res = await apiFetch(
+          `/reports/manage-lookup/${encodeURIComponent(id.trim())}`,
+          {
+            method: "POST",
+            body: JSON.stringify({ manage_code: normCode(code) }),
+          }
+        );
         const rep = mapReport(res?.data);
         if (!rep) return null;
         return {
@@ -469,8 +476,8 @@
       },
 
       async reports(f = {}) {
-        needAdmin();
-        const list = await fetchAllReports();
+        const s = needAdmin();
+        const list = await fetchAllReports({}, s.token);
         const q = String(f.q || "").toLowerCase().trim();
         return list.filter(
           (r) =>
@@ -488,7 +495,7 @@
 
       async report(id) {
         const s = needAdmin();
-        const res = await apiFetch(`/reports/findOne/${encodeURIComponent(id)}`, {
+        const res = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
           token: s.token,
         });
         const r = mapReport(res?.data);
@@ -527,7 +534,7 @@
 
       async changeStatus(id, to) {
         const s = needAdmin();
-        const detail = await apiFetch(`/reports/findOne/${encodeURIComponent(id)}`, {
+        const detail = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
           token: s.token,
         });
         const raw = detail?.data;
@@ -624,9 +631,9 @@
       async bulkArchive() {},
 
       async stats() {
-        needAdmin();
+        const s = needAdmin();
         const [reports, claims] = await Promise.all([
-          fetchAllReports(),
+          fetchAllReports({}, s.token),
           this.claims().catch(() => []),
         ]);
         const by = (key) => {

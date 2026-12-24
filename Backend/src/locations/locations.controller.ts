@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { LocationsService } from './locations.service.js';
 import { TambahLokasi, UpdateLokasi } from '../dto/locations.dto.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -19,19 +19,19 @@ export class LocationsController {
   }
 
   @Get("findOne/:id")
-  async temukanSatuData (@Param("id") id: number) {
+  async temukanSatuData (@Param("id", ParseIntPipe) id: number) {
     return this.servisLokasi.findOne(id)
   }
 
   @Put("update/:id")
   @UseGuards(JwtAuthGuard)
-  async updateData (@Param("id") id: number, @Body() dtoUpdate: UpdateLokasi) {
+  async updateData (@Param("id", ParseIntPipe) id: number, @Body() dtoUpdate: UpdateLokasi) {
     return this.servisLokasi.update(id, dtoUpdate)
   }
 
   @Delete("delete/:id")
   @UseGuards(JwtAuthGuard)
-  async hapusData(@Param("id") id: number) {
+  async hapusData(@Param("id", ParseIntPipe) id: number) {
     return this.servisLokasi.delete(id)
   }
 }

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { verifyPassword, hashPassword } from '../utills/password.utills.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsOrder, FindOptionsWhere, Like, Repository } from 'typeorm';
+import { FindOptionsOrder, FindOptionsWhere, In, Like, Repository } from 'typeorm';
 import {
   DtoLaporan,
   ListReportsDto,
@@ -128,7 +128,7 @@ export class ReportsService {
     }
   }
 
-  async findAll(query: ListReportsDto) {
+  async findAll(query: ListReportsDto, includePending = false) {
     const {
       page,
       limit,
@@ -145,7 +145,16 @@ export class ReportsService {
 
     const base: FindOptionsWhere<Reports> = {};
     if (report_type) base.report_type = report_type;
-    if (status) base.status = status as any;
+    if (includePending) {
+      if (status) base.status = status as any;
+    } else {
+      // Publik hanya boleh melihat laporan yang sudah disetujui (lost/found), bukan pending
+      if (status && status !== 'pending') {
+        base.status = status as any;
+      } else {
+        base.status = In(['lost', 'found']) as any;
+      }
+    }
     if (category_id) base.categories = { id: category_id };
     if (location_id) base.locations = { id: location_id };
 
@@ -176,11 +185,11 @@ export class ReportsService {
     return toPaginated(data, total, page, limit);
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, includePending = false) {
     const cariID = await this.repoLaporan.findOne({
-      where: {
-        id: id,
-      },
+      where: includePending
+        ? { id }
+        : { id, status: In(['lost', 'found']) as any },
       relations: {
         categories: true,
         locations: true,
@@ -197,6 +206,36 @@ export class ReportsService {
       status: 200,
       message: 'Sukses',
       data: cariID,
+    };
+  }
+
+  async verifyManageLookup(id: string, manage_code: string) {
+    const reportDenganHash = await this.repoLaporan.findOne({
+      where: { id },
+      select: { id: true, manage_code_hash: true },
+    });
+
+    if (!reportDenganHash) {
+      throw new NotFoundException('Sepertinya Laporan Tidak Ditemukan');
+    }
+
+    const isValid = await verifyPassword(
+      manage_code,
+      reportDenganHash.manage_code_hash,
+    );
+    if (!isValid) {
+      throw new UnauthorizedException('Kode pengelolaan tidak cocok');
+    }
+
+    const laporan = await this.repoLaporan.findOne({
+      where: { id },
+      relations: { categories: true, locations: true },
+    });
+
+    return {
+      status: 200,
+      message: 'Sukses',
+      data: laporan,
     };
   }
 
@@ -341,6 +380,9 @@ export class ReportsService {
     }
 
     await this.repoLaporan.delete({ id });
+    if (tampilkanID.photo_url_optional) {
+      await this.uploadService.remove(tampilkanID.photo_url_optional);
+    }
 
     return {
       status: 200,

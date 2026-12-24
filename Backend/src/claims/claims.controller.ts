@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Put,
   Query,
@@ -41,13 +42,13 @@ export class AdminClaimsController {
   }
 
   @Get('/find/:id')
-  async getOne(@Param('id') id: number) {
+  async getOne(@Param('id', ParseIntPipe) id: number) {
     return this.servisKlaim.findOne(id);
   }
 
   @Put('perbaruiStatus/:id')
   async updateStatus(
-    @Param('id') id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateStatus: UpdateClaimStatusDto,
   ) {
     return this.servisKlaim.updateStatus(id, updateStatus);
