@@ -40,9 +40,9 @@
   ];
   // contoh data: tim perlu memastikan daftar kampus, gedung, dan lokasi yang didukung
   const LOCATIONS = [
-    ["Kampus D", ["Gedung 1", "Gedung 2", "Gedung 3", "Kantin", "Parkir"]],
-    ["Kampus E", ["Gedung 2", "Gedung 4", "Gedung 5", "Perpustakaan", "Masjid", "Parkir"]],
-    ["Kampus G", ["Gedung 1", "Gedung 3", "Lab Komputer", "Kantin", "Parkir"]],
+    ["Kampus D", ["Gedung 1", "Gedung 2", "Gedung 3", "Gedung 4", "Gedung 5", "Gedung 6", "Gedung 7", "Gedung 8", "Masjid", "Parkir", "Lainnya"]],
+    ["Kampus E", ["Gedung 1", "Gedung 2", "Gedung 3", "Gedung 4", "Gedung 5", "Ilong", "Masjid", "Parkir", "Lainnya"]],
+    ["Kampus G", ["Gedung 1", "Gedung 2", "Gedung 3", "Gedung 4", "Parkir", "Musholla", "Lainnya"]],
   ];
   const CUSTODY = ["Pos keamanan Kampus D", "Pos keamanan Kampus E", "Pos keamanan Kampus G"];
 
@@ -65,19 +65,24 @@
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 
+  function buildLocationsList() {
+    const list = [];
+    let lid = 1;
+    LOCATIONS.forEach(([campus, items]) => items.forEach((b) => list.push({ id: lid++, campus, building: b })));
+    return list;
+  }
+
   /* ---------- seed ---------- */
   function seed() {
     const db = {
-      v: 1,
+      v: 2,
       seq: { report: 0, claim: 0, hand: 0, hist: 0, audit: 0 },
       settings: { moderation: true, archiveDays: 15, archiveBasis: "created" },
       categories: CATEGORIES.map((name, i) => ({ id: i + 1, name })),
-      locations: [],
+      locations: buildLocationsList(),
       custody: [...CUSTODY],
       reports: [], claims: [], handovers: [], history: [], audit: [],
     };
-    let lid = 1;
-    LOCATIONS.forEach(([campus, list]) => list.forEach((b) => db.locations.push({ id: lid++, campus, building: b })));
 
     return db;
   }
@@ -86,7 +91,8 @@
   function load() {
     let db = null;
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
-    if (!db || db.v !== 1) { db = seed(); save(db); }
+    if (!db || !db.v) { db = seed(); save(db); }
+    else if (db.v < 2) { db.locations = buildLocationsList(); db.v = 2; save(db); }
     return db;
   }
   function save(db) {

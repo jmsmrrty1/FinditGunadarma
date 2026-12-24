@@ -77,13 +77,25 @@
   function fillSelect(sel, items, placeholder) {
     sel.innerHTML = (placeholder ? `<option value="">${esc(placeholder)}</option>` : "") + items.map((i) => `<option>${esc(i)}</option>`).join("");
   }
-  // kampus -> gedung/area bertingkat
+  // kampus -> gedung/area bertingkat (dikelompokkan agar rapi)
+  function fillLocationBuildings(sel, items, placeholder) {
+    const buildings = items.filter((b) => /^Gedung\s+/i.test(b));
+    const others = items.filter((b) => !/^Gedung\s+/i.test(b));
+    let html = placeholder ? `<option value="">${esc(placeholder)}</option>` : "";
+    if (buildings.length && others.length) {
+      html += `<optgroup label="Gedung">${buildings.map((i) => `<option>${esc(i)}</option>`).join("")}</optgroup>`;
+      html += `<optgroup label="Area &amp; Fasilitas">${others.map((i) => `<option>${esc(i)}</option>`).join("")}</optgroup>`;
+    } else {
+      html += items.map((i) => `<option>${esc(i)}</option>`).join("");
+    }
+    sel.innerHTML = html;
+  }
   function bindLocation(campusSel, buildSel, locations, { allLabel } = {}) {
     const campuses = [...new Set(locations.map((l) => l.campus))];
     fillSelect(campusSel, campuses, allLabel ? "Semua kampus" : "Pilih kampus");
     const upd = () => {
       const b = locations.filter((l) => l.campus === campusSel.value).map((l) => l.building);
-      fillSelect(buildSel, b, allLabel ? "Semua gedung/area" : "Pilih gedung atau area");
+      fillLocationBuildings(buildSel, b, allLabel ? "Semua gedung/area" : "Pilih gedung atau area");
       buildSel.disabled = !campusSel.value;
     };
     campusSel.addEventListener("change", upd);
