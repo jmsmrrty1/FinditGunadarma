@@ -5,6 +5,7 @@ import { Categories } from '../entities/categories.entity.js';
 import { Claims } from '../entities/claims.entity.js';
 import { Locations } from '../entities/locations.entity.js';
 import { PrivateContact } from '../entities/privateContact.entity.js';
+import { ReportPhoto } from '../entities/report-photo.entity.js';
 import { Reports } from '../entities/reports.entity.js';
 import { RevokedToken } from '../auth/revoked-token.entity.js';
 
@@ -39,6 +40,7 @@ export const AppDataSource = new DataSource({
     Categories,
     Locations,
     Reports,
+    ReportPhoto,
     PrivateContact,
     Claims,
   ],

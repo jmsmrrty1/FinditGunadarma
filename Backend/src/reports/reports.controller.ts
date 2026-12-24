@@ -97,4 +97,9 @@ export class AdminReportsController {
   ) {
     return this.serviceReports.updateStatusReport(id, updateDto);
   }
+
+  @Delete('/delete/:id')
+  async deleteByAdmin(@Param('id') id: string) {
+    return this.serviceReports.adminDelete(id);
+  }
 }

@@ -1,6 +1,7 @@
-import { ConfigService } from '@nestjs/config';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
+import { ReportPhoto } from '../entities/report-photo.entity.js';
 import { UploadsService } from './uploads.service.js';
 
 describe('UploadsService', () => {
@@ -11,8 +12,14 @@ describe('UploadsService', () => {
       providers: [
         UploadsService,
         {
-          provide: ConfigService,
-          useValue: { get: vi.fn() },
+          provide: getRepositoryToken(ReportPhoto),
+          useValue: {
+            query: vi.fn(),
+            create: vi.fn((x) => x),
+            save: vi.fn(),
+            findOne: vi.fn(),
+            delete: vi.fn(),
+          },
         },
       ],
     }).compile();

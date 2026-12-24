@@ -143,8 +143,18 @@
       counter(f.claim_details, 800);
       const proof = bindPhoto(f.proof);
       const guard = spamGuard(f, "klaim");
+      const btnClaim = $("button[type=submit]", f);
+      if (f.consent && btnClaim) {
+        const syncClaim = () => { btnClaim.disabled = !f.consent.checked; };
+        f.consent.addEventListener("change", syncClaim);
+        syncClaim();
+      }
       f.onsubmit = async (e) => {
         e.preventDefault();
+        if (f.consent && !f.consent.checked) {
+          checkForm(f);
+          return toast("Centang kotak persetujuan terlebih dahulu.", "bad");
+        }
         const sp = guard(); if (sp) return toast(sp, "bad");
         if (!checkForm(f, { value: (v) => validContact(f.method.value, v), student_number: (v) => (v && !/^\d{6,10}$/.test(v) ? "NPM berisi 6–10 angka." : "") })) return;
         const btn = $("button.p", f); busy(btn, true, "Mengirim");
@@ -211,6 +221,12 @@
       watchSensitive(f.description_public);
       const photo = bindPhoto(f.photo);
       const guard = spamGuard(f, "lapor");
+      const btnLapor = $("button[type=submit]", f);
+      if (f.consent && btnLapor) {
+        const syncLapor = () => { btnLapor.disabled = !f.consent.checked; };
+        f.consent.addEventListener("change", syncLapor);
+        syncLapor();
+      }
       const setHint = () => { f.value.placeholder = f.method.value === "Email" ? "nama@email.com" : "0812xxxxxxxx"; f.value.type = f.method.value === "Email" ? "email" : "tel"; };
       f.method.onchange = setHint; setHint();
       if (type === "temu") {
@@ -235,6 +251,10 @@
       };
       f.onsubmit = async (e) => {
         e.preventDefault();
+        if (f.consent && !f.consent.checked) {
+          checkForm(f);
+          return toast("Centang kotak persetujuan terlebih dahulu.", "bad");
+        }
         const sp = guard(); if (sp) return toast(sp, "bad");
         const ok = checkForm(f, {
           value: (v) => validContact(f.method.value, v),

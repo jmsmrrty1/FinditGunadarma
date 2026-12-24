@@ -3,36 +3,48 @@ import {
   Injectable,
   type OnModuleInit,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
-import { UPLOADED_IMAGE_PATH_REGEX, detectImageType } from '../utills/image.utills.js';
+import { basename } from 'node:path';
+import { Repository } from 'typeorm';
+import { ReportPhoto } from '../entities/report-photo.entity.js';
+import {
+  UPLOADED_IMAGE_PATH_REGEX,
+  detectImageType,
+} from '../utills/image.utills.js';
+
+const PHOTO_FILENAME_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 
 @Injectable()
 export class UploadsService implements OnModuleInit {
-  /** Folder fisik: <UPLOAD_DIR>/reports */
-  private readonly dir: string;
-  private readonly baseUrl: string;
+  private tableReady = false;
 
-  constructor(config: ConfigService) {
-    const configuredDir = config.get<string>('UPLOAD_DIR');
-    const baseDir = configuredDir
-      ? resolve(process.cwd(), configuredDir)
-      : process.env.VERCEL
-        ? join(tmpdir(), 'uploads')
-        : resolve(process.cwd(), 'uploads');
-    this.dir = join(baseDir, 'reports');
-    const rawUrl = config.get<string>('BASE_URL') ?? config.get<string>('APP_URL');
-    this.baseUrl = rawUrl?.replace(/\/$/, '') ?? 'http://localhost:3000';
+  constructor(
+    @InjectRepository(ReportPhoto)
+    private readonly repoPhoto: Repository<ReportPhoto>,
+  ) {}
+
+  private async ensureTable() {
+    if (this.tableReady) return;
+    await this.repoPhoto.query(`
+      CREATE TABLE IF NOT EXISTS "report_photos" (
+        "filename" varchar(64) NOT NULL,
+        "mime" varchar(50) NOT NULL,
+        "data" bytea NOT NULL,
+        "created_at" timestamptz NOT NULL DEFAULT now(),
+        CONSTRAINT "PK_report_photos_filename" PRIMARY KEY ("filename")
+      );
+      ALTER TABLE "report_photos" ENABLE ROW LEVEL SECURITY;
+    `);
+    this.tableReady = true;
   }
 
   async onModuleInit() {
     try {
-      await mkdir(this.dir, { recursive: true });
+      await this.ensureTable();
     } catch (err) {
-      console.warn('UploadsService mkdir skipped:', err);
+      console.warn('UploadsService ensureTable deferred:', err);
     }
   }
 
@@ -44,29 +56,42 @@ export class UploadsService implements OnModuleInit {
       );
     }
 
-    // Nama file dibuat server (UUID). Nama asli dari klien tidak dipakai sama sekali,
-    // sehingga path traversal (../) dan ekstensi berbahaya tidak mungkin terjadi.
+    await this.ensureTable();
     const filename = `${randomUUID()}.${type.ext}`;
-    await writeFile(join(this.dir, filename), file.buffer, { flag: 'wx' });
+    await this.repoPhoto.save(
+      this.repoPhoto.create({
+        filename,
+        mime: type.mime,
+        data: file.buffer,
+      }),
+    );
 
-    const relativePath = `/uploads/reports/${filename}`
+    const relativePath = `/uploads/reports/${filename}`;
     return {
-      path: `${this.baseUrl}${relativePath}`, // simpan nilai ini di kolom photo_url
+      path: relativePath,
       mime: type.mime,
       size: file.size,
     };
   }
 
-  /** Hapus file, misalnya saat admin menghapus laporan. Aman dari path traversal. */
+  async getImage(filename: string): Promise<{ mime: string; data: Buffer } | null> {
+    if (!PHOTO_FILENAME_REGEX.test(filename)) {
+      return null;
+    }
+    await this.ensureTable();
+    const found = await this.repoPhoto.findOne({ where: { filename } });
+    if (!found) return null;
+    return { mime: found.mime, data: found.data };
+  }
+
+  /** Hapus foto dari database saat laporan dihapus atau diganti. */
   async remove(path: string): Promise<boolean> {
     const cleanPath = path.startsWith('http') ? new URL(path).pathname : path;
     if (!UPLOADED_IMAGE_PATH_REGEX.test(cleanPath)) return false;
-    try {
-      await unlink(join(this.dir, basename(cleanPath)));
-      return true;
-    } catch (err: any) {
-      if (err?.code === 'ENOENT') return false;
-      throw err;
-    }
+    await this.ensureTable();
+    const result = await this.repoPhoto.delete({
+      filename: basename(cleanPath),
+    });
+    return (result.affected ?? 0) > 0;
   }
 }

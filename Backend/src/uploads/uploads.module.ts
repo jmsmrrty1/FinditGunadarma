@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ReportPhoto } from '../entities/report-photo.entity.js';
 import { UploadsController } from './uploads.controller.js';
 import { UploadsService } from './uploads.service.js';
 
 @Module({
+  imports: [TypeOrmModule.forFeature([ReportPhoto])],
   controllers: [UploadsController],
   providers: [UploadsService],
-  exports: [UploadsService]
+  exports: [UploadsService],
 })
 export class UploadsModule {}

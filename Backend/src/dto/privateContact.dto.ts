@@ -17,7 +17,7 @@ export class DTOContact {
   contact_name: string;
 
   @IsString()
-  @IsIn(['Email', 'WhatsApp'])
+  @IsIn(['Email', 'WhatsApp', 'Telepon'])
   contact_method: string;
 
   @IsString()
@@ -39,7 +39,7 @@ export class updateContact {
 
   @IsString()
   @IsOptional()
-  @IsIn(['Email', 'WhatsApp'])
+  @IsIn(['Email', 'WhatsApp', 'Telepon'])
   contact_method?: string;
 
   @IsString()

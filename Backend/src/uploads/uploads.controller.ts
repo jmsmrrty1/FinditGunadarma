@@ -1,11 +1,16 @@
 import {
   BadRequestException,
   Controller,
+  Get,
+  NotFoundException,
+  Param,
   Post,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import { Throttle } from '../common/throttler.js';
 import { MAX_IMAGE_BYTES } from '../utills/image.utills.js';
 import { UploadsService } from './uploads.service.js';
@@ -16,18 +21,12 @@ const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 export class UploadsController {
   constructor(private readonly service: UploadsService) {}
 
-  /**
-   * PUBLIK (pelapor tidak login), jadi dibatasi ketat:
-   * 10 upload/menit per IP, maksimal 5 MB, 1 file, hanya JPG/PNG/WebP.
-   * Form-data: key "file" bertipe File.
-   */
   @Post('images')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: MAX_IMAGE_BYTES, files: 1 }, // melebihi batas -> 413
+      limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
       fileFilter: (_req, file, cb) => {
-        // Pemeriksaan awal saja. Pemeriksaan sebenarnya (magic bytes) ada di service.
         if (!ALLOWED_MIME.includes(file.mimetype)) {
           return cb(new BadRequestException('Hanya JPG, PNG, atau WebP'), false);
         }
@@ -40,5 +39,18 @@ export class UploadsController {
       throw new BadRequestException('File tidak ditemukan (gunakan key "file")');
     }
     return this.service.saveImage(file);
+  }
+
+  @Get('reports/:filename')
+  async serveImage(@Param('filename') filename: string, @Res() res: Response) {
+    const img = await this.service.getImage(filename);
+    if (!img) {
+      throw new NotFoundException('Foto tidak ditemukan');
+    }
+    res.setHeader('Content-Type', img.mime);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(img.data);
   }
 }

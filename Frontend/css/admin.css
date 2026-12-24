@@ -168,6 +168,11 @@ dialog .acts .btn.p { flex: none; }
 .login-art p { color: #d9cfdd; max-width: 40ch; }
 .login-form { display: grid; place-items: center; padding: 32px 5%; }
 .login-form form { width: min(400px, 100%); display: grid; gap: 18px; }
+.a-skel-grid { display: grid; gap: 14px; }
+.a-skel { height: 96px; border-radius: var(--radius); background: linear-gradient(90deg, #f2ecf5 25%, #e8dfee 50%, #f2ecf5 75%); background-size: 200% 100%; animation: a-shimmer 1.2s ease-in-out infinite; }
+@keyframes a-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.qcard { transition: opacity 0.2s ease, transform 0.2s ease; }
+.qcard.removing { opacity: 0; transform: translateY(-4px); pointer-events: none; }
 .login-form h1 { font-size: 1.5rem; }
 .pw { position: relative; }
 .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; width: 36px; height: 36px; color: var(--mute); }

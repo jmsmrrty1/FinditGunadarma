@@ -28,10 +28,16 @@
     const k = t === "hilang" ? "hilang" : "temu";
     return `<span class="type-pill ${k}">${k === "hilang" ? "Hilang" : "Ditemukan"}</span>`;
   };
+  const API_ORIGIN = String(
+    window.FINDIT_API_URL || "https://findit-gunadarma-2fwd.vercel.app"
+  ).replace(/\/+$/, "");
   const safePhoto = (url) => {
     if (!url || typeof url !== "string") return "";
     const s = url.trim();
     if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+    if (/^\/uploads\/reports\/[0-9a-f-]{36}\.(jpe?g|png|webp)$/i.test(s)) {
+      return esc(API_ORIGIN + s);
+    }
     if (/^(asset\/|https:\/\/)[a-zA-Z0-9_\-./:]+\.(jpe?g|png|webp)$/i.test(s)) return esc(s);
     return "";
   };
@@ -125,7 +131,9 @@
     $$("input, select, textarea", form).forEach((el) => {
       if (el.type === "hidden" || el.closest(".hp") || el.closest(".hide") || el.type === "radio" || el.type === "file") return;
       let msg = "";
-      if (!el.checkValidity()) {
+      if (el.type === "checkbox") {
+        if (el.required && !el.checked) msg = "Centang persetujuan terlebih dahulu.";
+      } else if (!el.checkValidity()) {
         const v = el.validity;
         msg = v.valueMissing ? MSG.valueMissing : v.typeMismatch ? (el.type === "email" ? "Format email tidak valid." : MSG.typeMismatch) : v.rangeOverflow ? MSG.rangeOverflow : v.tooShort ? `Minimal ${el.minLength} karakter.` : el.validationMessage;
       }
@@ -138,7 +146,9 @@
   }
   function liveClear(form) {
     form.noValidate = true;
-    form.addEventListener("input", (e) => { if (e.target.closest(".field.err")) setErr(e.target, ""); });
+    const clear = (e) => { if (e.target.closest(".field.err")) setErr(e.target, ""); };
+    form.addEventListener("input", clear);
+    form.addEventListener("change", clear);
   }
   function counter(el, max) {
     el.maxLength = max;

@@ -390,4 +390,26 @@ export class ReportsService {
       data: tampilkanID,
     };
   }
+
+  async adminDelete(id: string) {
+    const laporan = await this.repoLaporan.findOne({
+      where: { id },
+      relations: { categories: true, locations: true },
+    });
+
+    if (!laporan) {
+      throw new NotFoundException('Sepertinya Laporan Tidak Ditemukan');
+    }
+
+    await this.repoLaporan.delete({ id });
+    if (laporan.photo_url_optional) {
+      await this.uploadService.remove(laporan.photo_url_optional);
+    }
+
+    return {
+      status: 200,
+      message: 'success',
+      data: { id: laporan.id },
+    };
+  }
 }

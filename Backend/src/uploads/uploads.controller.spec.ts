@@ -14,6 +14,7 @@ describe('UploadsController', () => {
           provide: UploadsService,
           useValue: {
             saveImage: vi.fn(),
+            getImage: vi.fn(),
             remove: vi.fn(),
           },
         },

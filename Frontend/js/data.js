@@ -495,11 +495,25 @@
 
       async report(id) {
         const s = needAdmin();
-        const res = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
-          token: s.token,
-        });
+        const [res, contactRes, claimsRes] = await Promise.all([
+          apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
+            token: s.token,
+          }),
+          apiFetch(`/admin/private-contacts/find/${encodeURIComponent(id)}`, {
+            token: s.token,
+          }).catch(() => null),
+          apiFetch(
+            `/admin/claims/find?limit=50&report_id=${encodeURIComponent(id)}`,
+            { token: s.token }
+          ).catch(() => null),
+        ]);
         const r = mapReport(res?.data);
         if (!r) return null;
+        const contact = contactRes?.data || null;
+        const rawClaims = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
+        const maskedVal = contact?.contact_value
+          ? String(contact.contact_value).replace(/.(?=.{3})/g, "•")
+          : "Tidak dicantumkan";
         return {
           report: r,
           history: [
@@ -511,10 +525,15 @@
               changed_at: r.created_at,
             },
           ],
-          claims: [],
+          claims: rawClaims.map((c) => ({
+            id: c.id,
+            claimant_name: c.claimant_name,
+            status: mapClaimStatus(c.status),
+          })),
           handover: null,
-          contactMasked: "Tersimpan di private_contact",
-          contactMethod: "-",
+          contactMasked: maskedVal,
+          contactMethod: contact?.contact_method || "Kontak",
+          hasContact: Boolean(contact?.contact_value),
         };
       },
 
@@ -534,6 +553,13 @@
 
       async changeStatus(id, to) {
         const s = needAdmin();
+        if (to === S.HIDDEN) {
+          await apiFetch(`/admin/reports/delete/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            token: s.token,
+          });
+          return;
+        }
         const detail = await apiFetch(`/admin/reports/findOne/${encodeURIComponent(id)}`, {
           token: s.token,
         });
@@ -541,7 +567,7 @@
         if (!raw) throw new Error("Laporan tidak ditemukan.");
         if (to !== S.ACTIVE) {
           throw new Error(
-            "Backend saat ini hanya mendukung persetujuan ke status Aktif."
+            "Backend saat ini hanya mendukung persetujuan ke status Aktif atau Tolak & Hapus."
           );
         }
         const targetStatus = raw.report_type === "lost" ? "lost" : "found";
